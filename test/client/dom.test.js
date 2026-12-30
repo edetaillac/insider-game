@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { escapeHtml, formatCountdown, outcomeSentence, messageFor, initial, outcomeTitle, svg, PHASE_BAR, initials, outcomeStory, roleHint } from '../../public/js/dom.js';
+import { escapeHtml, formatCountdown, outcomeSentence, messageFor, initial, outcomeTitle, svg, PHASE_BAR, initials, outcomeStory, roleHint, shouldAckCard } from '../../public/js/dom.js';
 
 test('escapeHtml neutralise les cinq caractères', () => {
     assert.equal(escapeHtml('<b a="1">&\'</b>'), '&lt;b a=&quot;1&quot;&gt;&amp;&#39;&lt;/b&gt;');
@@ -96,4 +96,11 @@ test('point 5 : indices du rôle selon la variante, Traître inchangé', () => {
     assert.equal(PHASE_BAR.roles.label, 'Choix du mot');
     assert.equal(PHASE_BAR.word.label, 'Les cartes');
     assert.equal(PHASE_BAR.rolesWord, undefined);
+});
+
+test('la carte vaut vue quand elle se referme, une seule fois', () => {
+    const fresh = { actions: ['seenWord'] };
+    assert.equal(shouldAckCard(fresh, true, false), true, 'refermée');
+    assert.equal(shouldAckCard(fresh, false, true), false, 'à l\'ouverture : on laisse le temps de lire');
+    assert.equal(shouldAckCard({ actions: [] }, true, false), false, 'déjà accusée');
 });

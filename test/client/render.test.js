@@ -276,10 +276,11 @@ test('choix du mot : le Maître a le formulaire sans carte préalable', () => {
 
 test('carte unique : rôle et mot, ou rôle et phrase neutre', () => {
     const t = out(envelope({ phase: 'word', master: 'a', me: 'b', role: 'insider', word: 'Château' }));
-    assert.match(t.content, /Tu es Traître/);
+    assert.match(t.content, /Ton rôle<\/span><span class="card-role">Traître</);
+    assert.match(t.content, /Le mot<\/span><span class="card-secret word">Château</);
     assert.match(t.content, /Château/);
     const c = out(envelope({ phase: 'word', master: 'a', me: 'b', role: 'common' }));
-    assert.match(c.content, /Tu es Citoyen/);
+    assert.match(c.content, /Ton rôle<\/span><span class="card-role">Citoyen</);
     assert.match(c.content, /Tu ne connais pas le mot/);
     assert.match(c.content, /data-key="Ta carte"/);
 });
@@ -309,6 +310,15 @@ test('verrou : le lanceur est prévenu quand un absent n\'a pas vu sa carte', ()
     assert.match(r.dock, /data-cmd="startTimer"/);
     env.view.players[2].hasSeen = true;
     assert.doesNotMatch(out(env).dock, /hors ligne/);
+});
+
+test('retourner la carte suffit : plus de bouton « J\'ai regardé »', () => {
+    const env = envelope({ phase: 'word', master: 'c', me: 'b', role: 'common', actions: ['seenWord'] });
+    env.view.me.hasSeen = false;
+    env.view.players[1].hasSeen = false;
+    const r = out(env);
+    assert.doesNotMatch(r.dock, /regardé<\/button>|seenWord/);
+    assert.match(r.dock, /Retourne ta carte/);
 });
 
 test('point 6 : vote 1, le tap sélectionne sans envoyer, puis Voter', () => {

@@ -1,7 +1,7 @@
 ---
 date: 2026-12-30
 contexte: Fusionner la révélation du rôle et du mot, pour que chacun ne retourne qu'une carte par manche
-statut: à valider
+statut: validé le 30/12/2026
 ---
 
 # Carte unique, rôle et mot ensemble
@@ -36,7 +36,7 @@ Que tout le monde manipule son téléphone au même moment quand le mot est dév
 | Traître | Traître, le mot, sa consigne |
 | Citoyen | Citoyen, "Tu ne connais pas le mot", sa consigne |
 
-La carte se referme après 5 secondes et peut être retournée de nouveau jusqu'au lancement du chrono. Les trois faces gardent la même silhouette. La barre de phase passe de 6 à 5 étapes.
+La carte se referme après 5 secondes et peut être retournée de nouveau jusqu'au lancement du chrono. Les trois faces gardent la même silhouette. La barre de phase reste à 6 étapes : "Choix du mot" puis "Les cartes".
 
 ## Verrou du chrono (proposé, à confirmer)
 

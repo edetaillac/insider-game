@@ -804,7 +804,7 @@ button {
     text-transform: uppercase;
 }
 
-.opt-yes { background: var(--yellow); color: var(--ink); }
+.opt-yes { background: var(--well); color: var(--ink); }
 .opt-no { background: var(--well); color: var(--ink); }
 .opt.selected { background: var(--ink); color: var(--yellow); }
 .opt-yes.selected { border-color: var(--yellow); }

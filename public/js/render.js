@@ -276,7 +276,9 @@ function word(envelope, local) {
     if (!view.me.hasSeen) {
         dock = seenDock(local, 'seenWord', 'J\'ai regardé');
     } else if (can(view, 'startTimer')) {
-        dock = cmdButton('startTimer', 'Lancer le chrono');
+        const absent = view.players.filter((p) => !p.hasSeen && !isOnline(envelope, p.id)).map((p) => p.name);
+        const warning = absent.length === 0 ? '' : `${absent.join(', ')} ${absent.length > 1 ? 'sont hors ligne et n\'ont' : 'est hors ligne et n\'a'} pas vu ${absent.length > 1 ? 'leur' : 'sa'} carte.`;
+        dock = `${note(warning)}${cmdButton('startTimer', 'Lancer le chrono')}`;
     } else if (launcher) {
         const missing = view.players.filter((p) => !p.hasSeen && isOnline(envelope, p.id)).length;
         const reason = missing > 1 ? `${missing} joueurs n'ont pas encore regardé.` : `${missing} joueur n'a pas encore regardé.`;

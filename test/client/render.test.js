@@ -301,6 +301,16 @@ test('verrou : le lanceur voit combien manquent, bouton inactif', () => {
     assert.match(other.dock, /dock-wait/);
 });
 
+test('verrou : le lanceur est prévenu quand un absent n\'a pas vu sa carte', () => {
+    const env = envelope({ phase: 'word', master: 'c', me: 'a', role: 'common', online: ['a', 'b'], actions: ['startTimer'] });
+    env.view.players[2].hasSeen = false;
+    const r = out(env);
+    assert.match(r.dock, /Carol est hors ligne et n&#39;a pas vu sa carte\./);
+    assert.match(r.dock, /data-cmd="startTimer"/);
+    env.view.players[2].hasSeen = true;
+    assert.doesNotMatch(out(env).dock, /hors ligne/);
+});
+
 test('point 6 : vote 1, le tap sélectionne sans envoyer, puis Voter', () => {
     const none = out(envelope({ phase: 'vote1', finder: 'c', actions: ['vote1'] }));
     assert.match(none.content, /Carol, Traître \?/);

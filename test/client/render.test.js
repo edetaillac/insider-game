@@ -375,3 +375,11 @@ test('point 13 : plus de style inline dans render.js, sauf la largeur des barres
     assert.equal(inline.length, 1);
     assert.match(inline[0], /tally-fill/);
 });
+
+test('vote 1 : avant le choix, Oui et Non ont le même fond, rien ne paraît présélectionné', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const css = await readFile(new URL('../../public/css/style.css', import.meta.url), 'utf8');
+    const background = (cls) => css.match(new RegExp(`^\\.${cls} \\{[^}]*background: ([^;]+);`, 'm'))?.[1];
+    assert.ok(background('opt-no'));
+    assert.equal(background('opt-yes'), background('opt-no'));
+});

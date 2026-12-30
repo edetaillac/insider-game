@@ -2,7 +2,7 @@
 
 ## Setup
 
-Prérequis : Node 22 ou plus.
+Prérequis : Node 24 ou plus.
 
 ```
 npm ci
@@ -79,7 +79,7 @@ Le moteur de jeu pur vit dans `src/engine/` (`createGame`, `apply`, `view`). `sr
 
 ## Techno
 
-- Node 22, ESM
+- Node 24, ESM
 - Express 5 (coquille et statiques)
 - Socket.io 4
 - Client vanilla ESM sans bundler, CSS maison (tokens du handoff design), polices Oswald et IBM Plex Sans auto-hébergées

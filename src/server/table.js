@@ -35,7 +35,6 @@ const CLIENT_COMMANDS = Object.freeze({
     reset: Object.freeze({}),
     kick: Object.freeze({ id: 'string' }),
     claimHost: Object.freeze({}),
-    seenRole: Object.freeze({}),
     seenWord: Object.freeze({})
 });
 

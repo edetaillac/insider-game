@@ -73,7 +73,6 @@ const PHASES_BY_COMMAND = {
     wordFound: ['playing'],
     timeout: ['playing'],
     closeDiscussion: ['discussion'],
-    seenRole: ['roles'],
     seenWord: ['word'],
     vote1: ['vote1'],
     vote2: ['vote2'],
@@ -134,7 +133,6 @@ export function canAct(game, type, actor) {
             return isMaster || (isHost && game.masterAway);
         case 'vote1':
         case 'vote2':
-        case 'seenRole':
         case 'seenWord':
             return Boolean(player);
         case 'tiebreak':
@@ -159,7 +157,7 @@ export function allowedActions(game, playerId) {
         !SERVER_ONLY.has(type)
         && PHASES_BY_COMMAND[type].includes(phase.name)
         && canAct(game, type, playerId)
-        && !(hasSeen && (type === 'seenRole' || type === 'seenWord')));
+        && !(hasSeen && type === 'seenWord'));
 }
 
 /**
@@ -332,7 +330,7 @@ function startRound(game, _command, deps) {
         return fail('TOO_MANY_PLAYERS', `max ${effectiveMaxPlayers(game)} players`);
     }
     const { roles, centerCard } = assignRoles(game, deps.rng);
-    return next(game, { roles, centerCard, word: null, phase: { name: 'roles', seen: {} } });
+    return next(game, { roles, centerCard, word: null, phase: { name: 'roles' } });
 }
 
 /**
@@ -416,18 +414,6 @@ function closeDiscussion(game) {
         return fail('WRONG_PHASE', 'not in discussion');
     }
     return next(game, { phase: { name: 'vote1', finderId: game.phase.finderId, ballots: {} } });
-}
-
-/**
- * @param {Game} game
- * @param {Extract<Command, {type: 'seenRole'}>} command
- * @returns {Result}
- */
-function seenRole(game, command) {
-    if (game.phase.name !== 'roles') {
-        return fail('WRONG_PHASE', 'not in roles');
-    }
-    return next(game, { phase: { name: 'roles', seen: { ...game.phase.seen, [command.actor]: true } } });
 }
 
 /**
@@ -581,7 +567,6 @@ const HANDLERS = {
     wordFound,
     timeout,
     closeDiscussion,
-    seenRole,
     seenWord,
     vote1,
     vote2,

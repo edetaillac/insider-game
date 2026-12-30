@@ -14,7 +14,7 @@
 /**
  * @typedef {(
  *   { name: 'lobby' }
- * | { name: 'roles', seen: Record<PlayerId, true> }
+ * | { name: 'roles' }
  * | { name: 'word', seen: Record<PlayerId, true> }
  * | { name: 'playing', startedAt: number, deadline: number }
  * | { name: 'discussion', finderId: PlayerId, startedAt: number, deadline: number }
@@ -53,7 +53,6 @@
  * | { type: 'startTimer', actor: PlayerId }
  * | { type: 'wordFound', actor: PlayerId, finderId: PlayerId }
  * | { type: 'closeDiscussion', actor: PlayerId }
- * | { type: 'seenRole', actor: PlayerId }
  * | { type: 'seenWord', actor: PlayerId }
  * | { type: 'vote1', actor: PlayerId, value: boolean }
  * | { type: 'vote2', actor: PlayerId, candidate: CandidateId }

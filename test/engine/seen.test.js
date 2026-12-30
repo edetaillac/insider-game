@@ -6,39 +6,40 @@ import { started, inVote1, inVote2, run, expectFail } from './helpers.js';
 
 const NO_VARIANT = { settings: { traitorOptional: false } };
 
-test('startRound ouvre roles avec seen vide, setWord ouvre word avec seen vide', () => {
+test('startRound ouvre le choix du mot sans accusé, setWord ouvre la carte avec seen vide', () => {
     const ctx = started(4, NO_VARIANT);
-    assert.deepEqual(ctx.game.phase, { name: 'roles', seen: {} });
+    assert.deepEqual(ctx.game.phase, { name: 'roles' });
     const inWord = run(ctx.game, ctx.deps, { type: 'setWord', actor: ctx.master, word: 'Lune' });
     assert.deepEqual(inWord.phase, { name: 'word', seen: {} });
 });
 
-test('seenRole marque le joueur, est idempotent, et disparaît de ses actions', () => {
-    const ctx = started(4, NO_VARIANT);
-    const a = ctx.game.players[1].id;
-    assert.ok(allowedActions(ctx.game, a).includes('seenRole'));
-    let game = run(ctx.game, ctx.deps, { type: 'seenRole', actor: a });
-    assert.deepEqual(game.phase, { name: 'roles', seen: { [a]: true } });
-    game = run(game, ctx.deps, { type: 'seenRole', actor: a });
-    assert.deepEqual(game.phase, { name: 'roles', seen: { [a]: true } });
-    assert.ok(!allowedActions(game, a).includes('seenRole'));
-    assert.ok(allowedActions(game, ctx.game.players[2].id).includes('seenRole'));
-});
+function inWord(n = 4) {
+    const ctx = started(n, NO_VARIANT);
+    return { ...ctx, game: run(ctx.game, ctx.deps, { type: 'setWord', actor: ctx.master, word: 'Lune' }) };
+}
 
-test('seenWord fonctionne en word et seenRole y est refusé', () => {
-    const ctx = started(4, NO_VARIANT);
-    const inWord = run(ctx.game, ctx.deps, { type: 'setWord', actor: ctx.master, word: 'Lune' });
-    const a = ctx.game.players[0].id;
-    expectFail(inWord, ctx.deps, { type: 'seenRole', actor: a }, 'WRONG_PHASE');
-    const game = run(inWord, ctx.deps, { type: 'seenWord', actor: a });
-    assert.deepEqual(game.phase.seen, { [a]: true });
+test('seenWord marque le joueur, est idempotent, et disparaît de ses actions', () => {
+    const ctx = inWord();
+    const a = ctx.game.players[1].id;
+    assert.ok(allowedActions(ctx.game, a).includes('seenWord'));
+    let game = run(ctx.game, ctx.deps, { type: 'seenWord', actor: a });
+    assert.deepEqual(game.phase, { name: 'word', seen: { [a]: true } });
+    game = run(game, ctx.deps, { type: 'seenWord', actor: a });
+    assert.deepEqual(game.phase, { name: 'word', seen: { [a]: true } });
+    assert.ok(!allowedActions(game, a).includes('seenWord'));
+    assert.ok(allowedActions(game, ctx.game.players[2].id).includes('seenWord'));
     expectFail(game, ctx.deps, { type: 'seenWord', actor: 'ghost' }, 'FORBIDDEN');
 });
 
-test('la vue expose hasSeen pour soi et pour les autres, faux hors roles et word', () => {
-    const ctx = started(4, NO_VARIANT);
+test('seenRole n\'existe plus', () => {
+    const ctx = inWord();
+    expectFail(ctx.game, ctx.deps, { type: 'seenRole', actor: ctx.game.players[0].id }, 'INVALID_ARGUMENT');
+});
+
+test('la vue expose hasSeen pour soi et pour les autres, faux hors de la carte', () => {
+    const ctx = inWord();
     const [a, b] = ctx.game.players.map((p) => p.id);
-    const game = run(ctx.game, ctx.deps, { type: 'seenRole', actor: a });
+    const game = run(ctx.game, ctx.deps, { type: 'seenWord', actor: a });
     const va = view(game, a);
     const vb = view(game, b);
     assert.equal(va.me.hasSeen, true);

@@ -38,7 +38,7 @@ test('en roles chacun voit son rôle et jamais celui des autres, le mot est null
             assert.ok(!('role' in other), 'les autres joueurs n\'exposent pas de rôle');
         }
     }
-    assert.deepEqual(view(ctx.game, ctx.master).actions.sort(), ['drawWord', 'seenRole', 'setWord', ...(ctx.master === ctx.host ? ['reset'] : [])].sort());
+    assert.deepEqual(view(ctx.game, ctx.master).actions.sort(), ['drawWord', 'setWord', ...(ctx.master === ctx.host ? ['reset'] : [])].sort());
 });
 
 test('dès word, le Maître et le Traître voient le mot, les Citoyens non', () => {

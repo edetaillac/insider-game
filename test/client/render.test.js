@@ -260,9 +260,35 @@ test('point 5 : la variante est annoncée au salon', () => {
 });
 
 test('point 5 : la carte du Citoyen et du Maître dit qu\'il peut n\'y avoir aucun Traître', () => {
-    const env = envelope({ phase: 'roles', me: 'b', role: 'common', master: 'a', traitorOptional: true });
+    const env = envelope({ phase: 'word', me: 'b', role: 'common', master: 'a', traitorOptional: true });
     env.view.me.hasSeen = false;
     assert.match(out(env).content, /s&#39;il y en a un/);
+});
+
+test('choix du mot : le Maître a le formulaire sans carte préalable', () => {
+    const env = envelope({ phase: 'roles', master: 'b', me: 'b', role: 'master', actions: ['setWord', 'drawWord'] });
+    env.view.me.hasSeen = false;
+    const r = out(env);
+    assert.match(r.content, /Tu es le Maître, choisis le mot/);
+    assert.match(r.content, /data-form="setWord"/);
+    assert.doesNotMatch(r.content, /class="card"/);
+});
+
+test('carte unique : rôle et mot, ou rôle et phrase neutre', () => {
+    const t = out(envelope({ phase: 'word', master: 'a', me: 'b', role: 'insider', word: 'Château' }));
+    assert.match(t.content, /Tu es Traître/);
+    assert.match(t.content, /Château/);
+    const c = out(envelope({ phase: 'word', master: 'a', me: 'b', role: 'common' }));
+    assert.match(c.content, /Tu es Citoyen/);
+    assert.match(c.content, /Tu ne connais pas le mot/);
+    assert.match(c.content, /data-key="Ta carte"/);
+});
+
+test('un mot long passe en petit corps pour tenir sur la carte', () => {
+    const long = out(envelope({ phase: 'word', master: 'b', me: 'b', role: 'master', word: 'Machine à laver la vaisselle électrique' }));
+    assert.match(long.content, /card-secret word long/);
+    const short = out(envelope({ phase: 'word', master: 'b', me: 'b', role: 'master', word: 'Réfrigérateur' }));
+    assert.doesNotMatch(short.content, /word long/);
 });
 
 test('point 6 : vote 1, le tap sélectionne sans envoyer, puis Voter', () => {

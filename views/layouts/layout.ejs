@@ -5,8 +5,8 @@
         <title>Insider</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
         <meta name="theme-color" content="#DE3C31">
-        <link rel="stylesheet" href="/static/css/fonts.css">
-        <link rel="stylesheet" href="/static/css/style.css">
+        <link rel="stylesheet" href="<%= assets %>/css/fonts.css">
+        <link rel="stylesheet" href="<%= assets %>/css/style.css">
         <link rel="icon" type="image/png" sizes="32x32" href="/static/image/favicon-32x32.png">
         <link rel="icon" type="image/png" sizes="96x96" href="/static/image/favicon-96x96.png">
         <link rel="icon" type="image/png" sizes="16x16" href="/static/image/favicon-16x16.png">
@@ -14,6 +14,6 @@
     <body>
         <%- body %>
         <script src="/socket.io/socket.io.js"></script>
-        <script type="module" src="/static/js/client.js"></script>
+        <script type="module" src="<%= assets %>/js/client.js"></script>
     </body>
 </html>

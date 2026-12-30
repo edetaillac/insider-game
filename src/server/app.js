@@ -2,6 +2,8 @@
 // Transport : Express sert la coquille et les fichiers statiques, socket.io porte le jeu.
 // Un socket est soit attaché à un joueur (token reconnu ou join réussi), soit en attente de join.
 
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 // @ts-ignore express n'expose pas de types et aucun @types/express n'est installe
@@ -17,16 +19,33 @@ import { createTable } from './table.js';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 /**
+ * Empreinte des scripts et styles, préfixe de leur adresse. Le CDN devant la prod impose 4 h de
+ * cache navigateur : sans adresse nouvelle, un téléphone garde l'ancien client après un déploiement.
+ */
+function assetVersion() {
+    const hash = createHash('sha1');
+    for (const dir of ['public/js', 'public/css']) {
+        for (const file of readdirSync(`${ROOT}${dir}`).sort()) {
+            hash.update(file).update(readFileSync(`${ROOT}${dir}/${file}`));
+        }
+    }
+    return hash.digest('hex').slice(0, 10);
+}
+
+/**
  * @param {{ settings?: Partial<Settings>, words: readonly string[], now?: () => number, shareUrl?: string|null }} options
  */
 export function createApp({ settings = {}, words, now, shareUrl = null }) {
     const table = createTable({ settings, words, now, shareUrl });
 
+    const version = assetVersion();
     const app = express();
+    app.locals.assets = `/static/${version}`;
     app.use(expressLayouts)
         .set('view engine', 'ejs')
         .set('views', `${ROOT}views`)
         .set('layout', 'layouts/layout')
+        .use(`/static/${version}`, express.static(`${ROOT}public`))
         .use('/static', express.static(`${ROOT}public`))
         .get('/', (/** @type {any} */ req, /** @type {any} */ res) => {
             res.render('index');

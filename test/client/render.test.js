@@ -291,6 +291,16 @@ test('un mot long passe en petit corps pour tenir sur la carte', () => {
     assert.doesNotMatch(short.content, /word long/);
 });
 
+test('verrou : le lanceur voit combien manquent, bouton inactif', () => {
+    const env = envelope({ phase: 'word', master: 'c', me: 'a', role: 'common' });
+    env.view.players[1].hasSeen = false;
+    const r = out(env);
+    assert.match(r.dock, /1 joueur n&#39;a pas encore regardé/);
+    assert.match(r.dock, /btn-disabled[^>]*>Lancer le chrono/);
+    const other = out(envelope({ phase: 'word', master: 'c', me: 'b', role: 'common' }));
+    assert.match(other.dock, /dock-wait/);
+});
+
 test('point 6 : vote 1, le tap sélectionne sans envoyer, puis Voter', () => {
     const none = out(envelope({ phase: 'vote1', finder: 'c', actions: ['vote1'] }));
     assert.match(none.content, /Carol, Traître \?/);

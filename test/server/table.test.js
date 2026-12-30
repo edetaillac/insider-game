@@ -253,6 +253,26 @@ test('seenWord passe la validation client, seenRole est inconnu', () => {
     assert.deepEqual(t.game.phase.seen, { [a.playerId]: true });
 });
 
+test('startTimer attend les joueurs connectés, pas les absents', () => {
+    const { t } = table();
+    const players = joinAll(t, ['Alice', 'Bob', 'Carol', 'Dan']);
+    players.forEach((p, i) => t.connect(p.playerId, `s${i}`));
+    const [a, , , d] = players;
+    t.dispatch(a.playerId, { type: 'startRound' });
+    const master = t.game.players.find((p) => t.game.roles?.[p.id] === 'master');
+    t.dispatch(master.id, { type: 'setWord', word: 'Lune' });
+    players.slice(0, 3).forEach((p) => t.dispatch(p.playerId, { type: 'seenWord' }));
+    assert.equal(t.dispatch(a.playerId, { type: 'startTimer' }).error, 'NOT_YET');
+    assert.equal(t.game.phase.name, 'word');
+    assert.ok(!t.snapshot(a.playerId).view.actions.includes('startTimer'));
+    t.disconnect(d.playerId, 's3');
+    assert.ok(t.snapshot(a.playerId).view.actions.includes('startTimer'), 'absent : débloqué');
+    t.connect(d.playerId, 's3bis');
+    assert.equal(t.dispatch(a.playerId, { type: 'startTimer' }).error, 'NOT_YET', 'retour : reverrouillé');
+    t.dispatch(d.playerId, { type: 'seenWord' });
+    assert.equal(t.dispatch(a.playerId, { type: 'startTimer' }).ok, true);
+});
+
 test('claimHost : refusé tant que l\'hôte est en ligne, accordé dès qu\'il est hors ligne', () => {
     const { t, events } = table();
     const [a, b, c] = joinAll(t, ['Alice', 'Bob', 'Carol']);
@@ -288,6 +308,7 @@ test('claimHost débloque une manche en cours : le nouvel hôte lance le chrono'
     const claimer = [a, b].find((x) => x.playerId !== master.id && x.playerId !== a.playerId) ?? b;
     t.connect(claimer.playerId, 's');
     assert.equal(t.dispatch(claimer.playerId, { type: 'claimHost' }).ok, true);
+    assert.equal(t.dispatch(claimer.playerId, { type: 'seenWord' }).ok, true);
     assert.equal(t.dispatch(claimer.playerId, { type: 'startTimer' }).ok, true);
     assert.equal(t.game.phase.name, 'playing');
 });

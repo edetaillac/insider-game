@@ -159,6 +159,12 @@ export function createTable({ settings = {}, words, now = Date.now, random = Mat
         }
     }
 
+    /** ADR D9 : un joueur connecté n'a pas encore vu sa carte. Les absents ne bloquent pas la table. */
+    function waitingForCard() {
+        const phase = game.phase;
+        return phase.name === 'word' && online().some((id) => !Object.hasOwn(phase.seen, id));
+    }
+
     /**
      * @param {string} name
      * @returns {JoinResult}
@@ -296,7 +302,12 @@ export function createTable({ settings = {}, words, now = Date.now, random = Mat
         if (checked.command.type === 'claimHost') {
             return claimHost(actor);
         }
-        return commit(apply(game, /** @type {any} */ ({ ...checked.command, actor }), deps));
+        const result = apply(game, /** @type {any} */ ({ ...checked.command, actor }), deps);
+        // Le verrou ne s'applique qu'à une commande que le moteur aurait acceptée : FORBIDDEN reste FORBIDDEN
+        if (result.ok && checked.command.type === 'startTimer' && waitingForCard()) {
+            return fail('NOT_YET', 'some online players have not seen their card');
+        }
+        return commit(result);
     }
 
     /**
@@ -307,7 +318,9 @@ export function createTable({ settings = {}, words, now = Date.now, random = Mat
         const projected = view(game, playerId);
         // La reprise dépend de la présence, que seule la table connaît : elle complète les actions du moteur
         /** @type {View['actions']} */
-        const actions = canClaimHost(playerId) ? [...projected.actions, 'claimHost'] : projected.actions;
+        const allowed = waitingForCard() ? projected.actions.filter((type) => type !== 'startTimer') : projected.actions;
+        /** @type {View['actions']} */
+        const actions = canClaimHost(playerId) ? [...allowed, 'claimHost'] : allowed;
         return { view: { ...projected, actions }, online: online(), serverTime: now(), minPlayers: game.settings.minPlayers, traitorOptional: game.settings.traitorOptional, shareUrl };
     }
 

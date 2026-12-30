@@ -8,7 +8,7 @@
   "type": "module",
   "main": "app.js",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "start": "node app.js",
@@ -24,7 +24,7 @@
     "socket.io": "^4.8.3"
   },
   "devDependencies": {
-    "@types/node": "^22.20.3",
+    "@types/node": "^24.19.5",
     "eslint": "^10.10.0",
     "globals": "^17.12.0",
     "socket.io-client": "^4.8.3",

@@ -632,6 +632,7 @@ button {
 
 .card-secret.role { font-size: 42px; }
 .card-secret.word { font-size: clamp(24px, 12vw, 46px); }
+.card-secret.word.long { font-size: clamp(20px, 8vw, 30px); }
 .card-secret.neutral { font-size: 22px; }
 
 .card-text {

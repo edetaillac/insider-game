@@ -242,13 +242,35 @@ test('snapshot porte shareUrl, null par défaut', () => {
     assert.equal(withUrl.snapshot(r.playerId).shareUrl, 'http://192.168.1.10:8080');
 });
 
-test('seenRole et seenWord passent la validation client', () => {
+test('seenWord passe la validation client, seenRole est inconnu', () => {
     const { t } = table();
     const [a] = joinAll(t, ['Alice', 'Bob', 'Carol', 'Dan']);
     t.dispatch(a.playerId, { type: 'startRound' });
-    assert.equal(t.dispatch(a.playerId, { type: 'seenRole', junk: 1 }).ok, true);
+    assert.equal(t.dispatch(a.playerId, { type: 'seenRole' }).error, 'INVALID_ARGUMENT');
+    const master = t.game.players.find((p) => t.game.roles?.[p.id] === 'master');
+    t.dispatch(master.id, { type: 'setWord', word: 'Lune' });
+    assert.equal(t.dispatch(a.playerId, { type: 'seenWord', junk: 1 }).ok, true);
     assert.deepEqual(t.game.phase.seen, { [a.playerId]: true });
-    assert.equal(t.dispatch(a.playerId, { type: 'seenWord' }).error, 'WRONG_PHASE');
+});
+
+test('startTimer attend les joueurs connectés, pas les absents', () => {
+    const { t } = table();
+    const players = joinAll(t, ['Alice', 'Bob', 'Carol', 'Dan']);
+    players.forEach((p, i) => t.connect(p.playerId, `s${i}`));
+    const [a, , , d] = players;
+    t.dispatch(a.playerId, { type: 'startRound' });
+    const master = t.game.players.find((p) => t.game.roles?.[p.id] === 'master');
+    t.dispatch(master.id, { type: 'setWord', word: 'Lune' });
+    players.slice(0, 3).forEach((p) => t.dispatch(p.playerId, { type: 'seenWord' }));
+    assert.equal(t.dispatch(a.playerId, { type: 'startTimer' }).error, 'NOT_YET');
+    assert.equal(t.game.phase.name, 'word');
+    assert.ok(!t.snapshot(a.playerId).view.actions.includes('startTimer'));
+    t.disconnect(d.playerId, 's3');
+    assert.ok(t.snapshot(a.playerId).view.actions.includes('startTimer'), 'absent : débloqué');
+    t.connect(d.playerId, 's3bis');
+    assert.equal(t.dispatch(a.playerId, { type: 'startTimer' }).error, 'NOT_YET', 'retour : reverrouillé');
+    t.dispatch(d.playerId, { type: 'seenWord' });
+    assert.equal(t.dispatch(a.playerId, { type: 'startTimer' }).ok, true);
 });
 
 test('claimHost : refusé tant que l\'hôte est en ligne, accordé dès qu\'il est hors ligne', () => {
@@ -286,6 +308,7 @@ test('claimHost débloque une manche en cours : le nouvel hôte lance le chrono'
     const claimer = [a, b].find((x) => x.playerId !== master.id && x.playerId !== a.playerId) ?? b;
     t.connect(claimer.playerId, 's');
     assert.equal(t.dispatch(claimer.playerId, { type: 'claimHost' }).ok, true);
+    assert.equal(t.dispatch(claimer.playerId, { type: 'seenWord' }).ok, true);
     assert.equal(t.dispatch(claimer.playerId, { type: 'startTimer' }).ok, true);
     assert.equal(t.game.phase.name, 'playing');
 });

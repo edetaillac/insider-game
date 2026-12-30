@@ -6,7 +6,7 @@ export const ROLE_LABELS = Object.freeze({ master: 'Maître du jeu', insider: 'T
 export const ROLE_HINTS = Object.freeze({
     master: 'Tu choisis le mot et tu réponds aux questions.',
     insider: 'Tu connais le mot. Fais-le trouver sans te faire repérer.',
-    common: 'Trouve le mot, puis démasque le Traître.'
+    common: 'Trouve le mot avec les autres, puis démasque le Traître.'
 });
 
 /** Avec la variante, le Maître et les Citoyens savent qu'il peut n'y avoir aucun Traître (le Traître, lui, sait qu'il existe). */
@@ -23,9 +23,8 @@ export function roleHint(role, traitorOptional) {
 /** Libellé et rang de la barre de phase (handoff, "Barre de phase"). */
 export const PHASE_BAR = Object.freeze({
     lobby: { label: 'Salon', rank: '' },
-    roles: { label: 'Les rôles', rank: '1/6' },
-    rolesWord: { label: 'Choix du mot', rank: '2/6' },
-    word: { label: 'Le mot', rank: '2/6' },
+    roles: { label: 'Choix du mot', rank: '1/6' },
+    word: { label: 'Les cartes', rank: '2/6' },
     playing: { label: 'Enquête', rank: '3/6' },
     discussion: { label: 'Discussion', rank: '4/6' },
     vote1: { label: 'Premier vote', rank: '5/6' },

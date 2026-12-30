@@ -60,7 +60,6 @@ function sample(type, ctx) {
         case 'startTimer': return { type, actor: master };
         case 'wordFound': return { type, actor: master, finderId: game.players.find((p) => p.id !== master).id };
         case 'closeDiscussion': return { type, actor: master };
-        case 'seenRole': return { type, actor: 'p1' };
         case 'seenWord': return { type, actor: 'p1' };
         case 'vote1': return { type, actor: 'p1', value: true };
         case 'vote2': return { type, actor: 'p1', candidate: cands[0] ?? 'p2' };
@@ -72,7 +71,7 @@ function sample(type, ctx) {
 test('la table couvre toutes les commandes et toutes les phases', () => {
     assert.deepEqual(ALL_PHASES, ['lobby', 'roles', 'word', 'playing', 'discussion', 'vote1', 'vote2', 'tiebreak', 'ended']);
     assert.deepEqual(Object.keys(PHASES_BY_COMMAND).sort(), [
-        'addPlayer', 'closeDiscussion', 'drawWord', 'removePlayer', 'reset', 'seenRole', 'seenWord', 'setHost', 'setMasterAway', 'setWord',
+        'addPlayer', 'closeDiscussion', 'drawWord', 'removePlayer', 'reset', 'seenWord', 'setHost', 'setMasterAway', 'setWord',
         'startRound', 'startTimer', 'tiebreak', 'timeout', 'vote1', 'vote2', 'wordFound'
     ]);
 });

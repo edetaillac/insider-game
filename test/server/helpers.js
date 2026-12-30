@@ -105,6 +105,9 @@ export async function playToVote1(players) {
     const [master] = byRole(players, 'master');
     assert.equal((await command(master.socket, { type: 'setWord', word: 'Château' })).ok, true);
     await allInPhase(players, 'word');
+    for (const p of players) {
+        assert.equal((await command(p.socket, { type: 'seenWord' })).ok, true);
+    }
     assert.equal((await command(master.socket, { type: 'startTimer' })).ok, true);
     await allInPhase(players, 'playing');
     const [finder] = byRole(players, 'common');

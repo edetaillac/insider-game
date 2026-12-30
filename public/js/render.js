@@ -234,22 +234,13 @@ function lobby(envelope, local, ui) {
     };
 }
 
-/* §3 puis §4 ou §5 : rôles */
-function roles(envelope, local) {
+/* §3 puis §4 ou §5 : le Maître choisit le mot, les autres attendent */
+function roles(envelope) {
     const { view } = envelope;
-    const hint = roleHint(view.me.role, Boolean(envelope.traitorOptional));
-    if (!view.me.hasSeen) {
-        return {
-            content: `<p class="p intro">Personne d'autre ne voit ta carte.</p>
-            ${card(local, 'Ton rôle', { over: 'Tu es', secret: ROLE_LABELS[view.me.role], secretCls: 'role', text: hint })}
-            <div class="mt-20">${progress(view, (p) => p.hasSeen, (n, total) => `${n} sur ${total} ont vu leur carte`)}</div>`,
-            dock: seenDock(local, 'seenRole', 'J\'ai vu ma carte')
-        };
-    }
     if (can(view, 'setWord')) {
         return {
             content: `<span class="pill">Tu mènes la manche</span>
-            <h1 class="h2 mt-14">Choisis le mot</h1>
+            <h1 class="h2 mt-14">Tu es le Maître, choisis le mot</h1>
             <p class="p narrow">Un nom commun que les autres peuvent deviner par questions fermées.</p>
             <form id="word-form" data-form="setWord" autocomplete="off" class="mt-14">
                 <input class="field" type="text" name="word" placeholder="Mot à faire deviner" maxlength="40" />
@@ -259,7 +250,7 @@ function roles(envelope, local) {
             dock: `<button type="button" class="btn btn-primary btn-disabled" aria-disabled="true" data-reason="Écris un mot d'abord." data-submit="word-form">Valider le mot</button>`
         };
     }
-    /* 5c : le Maître est présenté. On voit sa carte une fois, le rôle n'est plus rappelé ensuite. */
+    /* 5c : le Maître est présenté, les autres ne connaissent pas encore leur rôle. */
     const masterName = view.master?.name ?? 'Le Maître';
     return {
         content: `<div class="center wait-master">${view.master ? avatar(ini(view, view.master.id), 'avatar avatar-64 ink') : ''}
@@ -270,25 +261,35 @@ function roles(envelope, local) {
     };
 }
 
-/* §6 Le rituel du mot */
+/* §6 La carte : rôle et mot d'un seul retournement (ADR D9) */
 function word(envelope, local) {
     const { view } = envelope;
-    // Les deux textes font la même longueur : les faces révélées gardent la même silhouette
-    const back = view.word !== null
-        ? { over: 'Le mot', secret: view.word, secretCls: 'word', text: 'Ne le dis pas. Réponds seulement oui, non, je ne sais pas.' }
-        : { over: 'Le mot', secret: 'Tu ne connais pas le mot', secretCls: 'neutral', text: 'Garde la carte à l\'écran, comme tout le monde, sans rien dire.' };
+    const role = view.me.role;
+    const back = {
+        over: `Tu es ${ROLE_LABELS[role]}`,
+        secret: view.word ?? 'Tu ne connais pas le mot',
+        secretCls: view.word === null ? 'neutral' : (view.word.length > 16 ? 'word long' : 'word'),
+        text: roleHint(role, Boolean(envelope.traitorOptional))
+    };
+    const launcher = view.me.isHost || role === 'master';
     let dock;
     if (!view.me.hasSeen) {
         dock = seenDock(local, 'seenWord', 'J\'ai regardé');
     } else if (can(view, 'startTimer')) {
-        dock = `${note('Lance le chrono quand tout le monde a regardé.')}${cmdButton('startTimer', 'Lancer le chrono')}`;
+        const absent = view.players.filter((p) => !p.hasSeen && !isOnline(envelope, p.id)).map((p) => p.name);
+        const warning = absent.length === 0 ? '' : `${absent.join(', ')} ${absent.length > 1 ? 'sont hors ligne et n\'ont' : 'est hors ligne et n\'a'} pas vu ${absent.length > 1 ? 'leur' : 'sa'} carte.`;
+        dock = `${note(warning)}${cmdButton('startTimer', 'Lancer le chrono')}`;
+    } else if (launcher) {
+        const missing = view.players.filter((p) => !p.hasSeen && isOnline(envelope, p.id)).length;
+        const reason = missing > 1 ? `${missing} joueurs n'ont pas encore regardé.` : `${missing} joueur n'a pas encore regardé.`;
+        dock = `${note(reason)}${disabledButton('Lancer le chrono', reason)}`;
     } else {
         dock = waitDock(`${view.master?.name ?? 'Le Maître'} lance le chrono quand tout le monde a regardé`);
     }
-    const waiting = view.me.hasSeen && !can(view, 'startTimer');
+    const waiting = view.me.hasSeen && !launcher;
     return {
-        content: `<p class="p intro">Tout le monde retourne la même carte, en même temps. Rien ne trahit qui lit vraiment.</p>
-        ${card(local, 'Le mot', back)}
+        content: `<p class="p intro">Tout le monde retourne sa carte en même temps. Personne d'autre ne doit la voir.</p>
+        ${card(local, 'Ta carte', back)}
         <div class="mt-20">${progress(view, (p) => p.hasSeen, (n, total) => `${n} sur ${total} ont regardé`)}</div>`,
         dock,
         waiting
@@ -519,11 +520,7 @@ const SCREENS = {
     ended
 };
 
-/** Barre de phase : `roles` bascule sur "Le mot" une fois la carte vue. */
 function phaseBar(view) {
-    if (view.phase === 'roles' && view.me.hasSeen) {
-        return PHASE_BAR.rolesWord;
-    }
     return PHASE_BAR[view.phase] ?? { label: view.phase, rank: '' };
 }
 

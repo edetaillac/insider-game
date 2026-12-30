@@ -12,6 +12,9 @@ test('le chrono serveur termine la partie en allLose sans commande client', asyn
         const [master] = byRole(players, 'master');
         await command(master.socket, { type: 'setWord', word: 'Château' });
         await allInPhase(players, 'word');
+        for (const p of players) {
+            await command(p.socket, { type: 'seenWord' });
+        }
         const started = Date.now();
         await command(h.socket, { type: 'startTimer' });
         const finals = await allInPhase(players, 'ended');

@@ -40,8 +40,8 @@ Une manche sur téléphone se déroule ainsi :
 
 1. Chacun ouvre l'adresse, tape son prénom, rejoint. Le premier arrivé est l'hôte et lance la partie quand tout le monde est là
 2. Les rôles sont tirés. Le Maître du jeu est annoncé à tous, il choisit le mot ou en tire un au hasard
-3. Tout le monde retourne sa carte en même temps : elle porte le rôle et, pour le Maître et le Traître, le mot (les Citoyens lisent une phrase neutre). La carte se recache après cinq secondes. Chacun confirme ensuite qu'il a regardé, tout le monde voit la progression
-4. Le Maître ou l'hôte lance le chrono de cinq minutes, une fois que tous les joueurs connectés ont regardé. Un joueur hors ligne ne bloque pas la table, le lanceur en est averti. Questions fermées, réponses oui, non, je ne sais pas. Si le temps s'écoule, tout le monde perd
+3. Tout le monde retourne sa carte en même temps : elle porte le rôle et, pour le Maître et le Traître, le mot (les Citoyens lisent une phrase neutre). La carte se recache après cinq secondes. Retourner sa carte suffit à la marquer comme vue (à sa fermeture), tout le monde voit la progression
+4. Le Maître ou l'hôte lance le chrono de cinq minutes, une fois que tous les joueurs connectés ont retourné leur carte. Un joueur hors ligne ne bloque pas la table, le lanceur en est averti. Questions fermées, réponses oui, non, je ne sais pas. Si le temps s'écoule, tout le monde perd
 5. Pendant l'enquête, le Traître n'a plus le mot : il l'a lu une fois au rituel, son écran est identique à celui d'un Citoyen. Seul le Maître garde le mot affiché. Quand le mot est trouvé, le Maître désigne le trouveur (l'hôte seulement si le Maître est hors ligne). Discussion, puis premier vote : le trouveur est-il le Traître ? Chacun choisit puis valide son vote, modifiable jusqu'au dernier votant. Majorité stricte, la partie s'arrête si elle est atteinte
 6. Sinon second vote : qui est le Traître ? Le plus pointé révèle son rôle, le trouveur départage une égalité. Avec la variante, on peut pointer "Pas de Traître"
 

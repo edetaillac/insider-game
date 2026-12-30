@@ -3,7 +3,7 @@
 
 import { render, renderJoin } from './render.js';
 import { unlock, playFor, playWarn } from './audio.js';
-import { messageFor, formatCountdown } from './dom.js';
+import { messageFor, formatCountdown, shouldAckCard } from './dom.js';
 
 const TOKEN_KEY = 'insider.token';
 const MUTED_KEY = 'insider:muted';
@@ -35,7 +35,6 @@ function freshLocal(view) {
     return {
         phase: view ? view.phase : null,
         flipped: false,
-        everFlipped: false,
         v1: view && view.phase === 'vote1' && typeof view.me.ballot === 'boolean' ? view.me.ballot : null,
         v2: view && (view.phase === 'vote2' || view.phase === 'tiebreak') && typeof view.me.ballot === 'string' ? view.me.ballot : null,
         finderPicking: false,
@@ -399,15 +398,23 @@ async function copyUrl(url) {
     }
 }
 
+function ackCard(wasFlipped) {
+    if (current && shouldAckCard(current.view, wasFlipped, local.flipped)) {
+        send({ type: 'seenWord' });
+    }
+}
+
 /** Actions locales d'interface (data-ui). Chacune met à jour `local` puis re-rend. */
 const UI = {
     flip() {
-        local.flipped = !local.flipped;
+        const wasFlipped = local.flipped;
+        local.flipped = !wasFlipped;
         clearTimeout(autohideTimer);
+        ackCard(wasFlipped);
         if (local.flipped) {
-            local.everFlipped = true;
             autohideTimer = setTimeout(() => {
                 local.flipped = false;
+                ackCard(true);
                 repaint();
             }, AUTOHIDE_MS);
         }

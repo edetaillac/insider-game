@@ -34,13 +34,6 @@ function registeredButton() {
     return `<button type="button" class="btn btn-registered" aria-disabled="true" data-reason="Ton vote est enregistré. Touche une autre réponse pour le changer.">Vote enregistré</button>`;
 }
 
-/** Accusé de lecture d'une carte : actif seulement une fois la carte retournée au moins une fois. */
-function seenDock(local, type, label) {
-    return local.everFlipped
-        ? cmdButton(type, label)
-        : `${note('Retourne ta carte d\'abord.')}${disabledButton(label, 'Retourne ta carte d\'abord.')}`;
-}
-
 export function note(text) {
     return text ? `<p class="dock-note">${e(text)}</p>` : '';
 }
@@ -71,13 +64,13 @@ export function progress(view, done, label) {
 }
 
 /**
- * Carte à retourner. `front` : titre. `back` : { over, secret, secretCls, text }.
+ * Carte à retourner. `front` : titre. `back` : { role, secret, secretCls, text }.
  * La barre de temps se vide en 5 s dès que la carte est retournée.
  */
 export function card(local, front, back) {
     return `<button type="button" class="card" data-ui="flip" data-key="${e(front)}" aria-pressed="${local.flipped ? 'true' : 'false'}"${local.flipped ? ' data-flipped' : ''}>
         <span class="card-face card-front"><span class="card-eye"></span><span class="card-title">${e(front)}</span><span class="card-hint">Touche pour révéler</span></span>
-        <span class="card-face card-back"><span class="card-over">${e(back.over)}</span><span class="card-secret ${e(back.secretCls)}">${e(back.secret)}</span><span class="card-text">${e(back.text)}</span><span class="timebar"></span></span>
+        <span class="card-face card-back"><span class="card-over">Ton rôle</span><span class="card-role">${e(back.role)}</span><span class="card-over">Le mot</span><span class="card-secret ${e(back.secretCls)}">${e(back.secret)}</span><span class="card-text">${e(back.text)}</span><span class="timebar"></span></span>
     </button>`;
 }
 
@@ -266,16 +259,14 @@ function word(envelope, local) {
     const { view } = envelope;
     const role = view.me.role;
     const back = {
-        over: `Tu es ${ROLE_LABELS[role]}`,
+        role: ROLE_LABELS[role],
         secret: view.word ?? 'Tu ne connais pas le mot',
         secretCls: view.word === null ? 'neutral' : (view.word.length > 16 ? 'word long' : 'word'),
         text: roleHint(role, Boolean(envelope.traitorOptional))
     };
     const launcher = view.me.isHost || role === 'master';
     let dock;
-    if (!view.me.hasSeen) {
-        dock = seenDock(local, 'seenWord', 'J\'ai regardé');
-    } else if (can(view, 'startTimer')) {
+    if (can(view, 'startTimer')) {
         const absent = view.players.filter((p) => !p.hasSeen && !isOnline(envelope, p.id)).map((p) => p.name);
         const warning = absent.length === 0 ? '' : `${absent.join(', ')} ${absent.length > 1 ? 'sont hors ligne et n\'ont' : 'est hors ligne et n\'a'} pas vu ${absent.length > 1 ? 'leur' : 'sa'} carte.`;
         dock = `${note(warning)}${cmdButton('startTimer', 'Lancer le chrono')}`;
@@ -284,9 +275,10 @@ function word(envelope, local) {
         const reason = missing > 1 ? `${missing} joueurs n'ont pas encore regardé.` : `${missing} joueur n'a pas encore regardé.`;
         dock = `${note(reason)}${disabledButton('Lancer le chrono', reason)}`;
     } else {
-        dock = waitDock(`${view.master?.name ?? 'Le Maître'} lance le chrono quand tout le monde a regardé`);
+        const turn = view.me.hasSeen ? '' : note('Retourne ta carte.');
+        dock = `${turn}${waitDock(`${view.master?.name ?? 'Le Maître'} lance le chrono quand tout le monde a regardé`)}`;
     }
-    const waiting = view.me.hasSeen && !launcher;
+    const waiting = !launcher;
     return {
         content: `<p class="p intro">Tout le monde retourne sa carte en même temps. Personne d'autre ne doit la voir.</p>
         ${card(local, 'Ta carte', back)}
@@ -586,7 +578,7 @@ function presenceSheet(envelope) {
 
 /**
  * @param {{ view: any, online: string[], serverTime: number, minPlayers: number, shareUrl: string|null }} envelope
- * @param {{ flipped: boolean, everFlipped: boolean, v1: boolean|null, v2: string|null, finderPicking: boolean, kickConfirm: string|null, announced?: boolean }} local
+ * @param {{ flipped: boolean, v1: boolean|null, v2: string|null, finderPicking: boolean, kickConfirm: string|null, announced?: boolean }} local
  * @param {{ claimSheet: boolean, presenceSheet: boolean, muted: boolean }} [ui] état d'interface qui survit aux phases
  */
 export function render(envelope, local, ui = { claimSheet: false, presenceSheet: false, muted: false }) {

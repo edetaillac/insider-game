@@ -630,7 +630,8 @@ button {
     color: var(--ink);
 }
 
-.card-secret.role { font-size: 42px; }
+.card-role { font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1; text-transform: uppercase; color: var(--red); }
+.card-back { gap: 6px; padding: 18px; }
 .card-secret.word { font-size: clamp(24px, 12vw, 46px); }
 .card-secret.word.long { font-size: clamp(20px, 8vw, 30px); }
 .card-secret.neutral { font-size: 22px; }

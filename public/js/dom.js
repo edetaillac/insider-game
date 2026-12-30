@@ -20,6 +20,11 @@ export function roleHint(role, traitorOptional) {
     return (traitorOptional && VARIANT_HINTS[role]) || ROLE_HINTS[role];
 }
 
+/** Retourner sa carte vaut « vu ». L'accusé part à la fermeture, pour que le chrono ne coupe pas la lecture. */
+export function shouldAckCard(view, wasFlipped, isFlipped) {
+    return wasFlipped && !isFlipped && view.actions.includes('seenWord');
+}
+
 /** Libellé et rang de la barre de phase (handoff, "Barre de phase"). */
 export const PHASE_BAR = Object.freeze({
     lobby: { label: 'Salon', rank: '' },

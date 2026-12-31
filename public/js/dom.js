@@ -4,14 +4,14 @@
 export const ROLE_LABELS = Object.freeze({ master: 'Maître du jeu', insider: 'Traître', common: 'Citoyen' });
 
 export const ROLE_HINTS = Object.freeze({
-    master: 'Tu choisis le mot et tu réponds aux questions.',
+    master: 'Tu connais le mot et tu réponds aux questions.',
     insider: 'Tu connais le mot. Fais-le trouver sans te faire repérer.',
     common: 'Trouve le mot avec les autres, puis démasque le Traître.'
 });
 
 /** Avec la variante, le Maître et les Citoyens savent qu'il peut n'y avoir aucun Traître (le Traître, lui, sait qu'il existe). */
 const VARIANT_HINTS = Object.freeze({
-    master: 'Tu choisis le mot et tu réponds aux questions. Il peut n\'y avoir aucun Traître.',
+    master: 'Tu connais le mot et tu réponds aux questions. Il peut n\'y avoir aucun Traître.',
     common: 'Trouve le mot, puis démasque le Traître, s\'il y en a un.'
 });
 

@@ -150,15 +150,18 @@ test('feuille À table : rôles publics seulement', () => {
 
 /* Lot 4 · salon */
 
-test('salon : titre au pluriel et au singulier, sous-titre selon le minimum', () => {
+test('salon : titre au pluriel et au singulier, joueurs manquants annoncés dans le socle', () => {
     const many = out(envelope({ minPlayers: 4 }));
     assert.match(many.content, /3 joueurs à table/);
-    assert.match(many.content, /Encore 1 pour lancer, 4 minimum\./);
+    assert.match(many.dock, /Encore 1 joueur pour lancer/);
+    assert.doesNotMatch(many.content, /pour lancer/);
     assert.doesNotMatch(many.content, />Salon</);
     const one = out(envelope({ ids: ['a'], me: 'a', minPlayers: 2 }));
     assert.match(one.content, /1 joueur à table/);
+    const guest = out(envelope({ me: 'b', minPlayers: 5 }));
+    assert.match(guest.dock, /dock-wait[\s\S]*Encore 2 joueurs pour lancer/);
     const enough = out(envelope({ minPlayers: 2 }));
-    assert.match(enough.content, /Assez pour lancer, 2 minimum\./);
+    assert.doesNotMatch(enough.dock, /Encore/);
 });
 
 test('salon : plus de "En ligne", pastille Toi, adresse sans https et bouton Copier', () => {
@@ -255,8 +258,8 @@ test('point 4 : le résultat raconte la manche, rôles regroupés, carte du cent
 });
 
 test('point 5 : la variante est annoncée au salon', () => {
-    assert.match(out(envelope({ traitorOptional: true })).content, /Variante : il peut n&#39;y avoir aucun Traître\./);
-    assert.doesNotMatch(out(envelope({ traitorOptional: false })).content, /Variante/);
+    assert.match(out(envelope({ traitorOptional: true })).content, /Un Traître se cache peut-être parmi vous\./);
+    assert.doesNotMatch(out(envelope({ traitorOptional: false })).content, /Un Traître se cache/);
 });
 
 test('point 5 : la carte du Citoyen et du Maître dit qu\'il peut n\'y avoir aucun Traître', () => {

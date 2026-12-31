@@ -331,6 +331,9 @@ button {
     list-style: none;
 }
 
+/* .rows remet ses marges à zéro après .mt-14 : l'écart sous le texte se repose ici */
+.rows.mt-14 { margin-top: 14px; }
+
 .row {
     display: flex;
     align-items: center;

@@ -87,7 +87,7 @@ test('point 4 : phrases du vote 2, du centre et du départage', () => {
 
 test('point 5 : indices du rôle selon la variante, Traître inchangé', () => {
     assert.equal(roleHint('common', true), 'Trouve le mot, puis démasque le Traître, s\'il y en a un.');
-    assert.equal(roleHint('master', true), 'Tu choisis le mot et tu réponds aux questions. Il peut n\'y avoir aucun Traître.');
+    assert.equal(roleHint('master', true), 'Tu connais le mot et tu réponds aux questions. Il peut n\'y avoir aucun Traître.');
     assert.equal(roleHint('insider', true), roleHint('insider', false));
     assert.equal(roleHint('common', false), 'Trouve le mot avec les autres, puis démasque le Traître.');
     for (const variant of [true, false]) {

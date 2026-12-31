@@ -39,7 +39,7 @@ L'état de la partie et les identités sont en mémoire : un redémarrage du ser
 Une manche sur téléphone se déroule ainsi :
 
 1. Chacun ouvre l'adresse, tape son prénom, rejoint. Le premier arrivé est l'hôte et lance la partie quand tout le monde est là
-2. Les rôles sont tirés. Le Maître du jeu est annoncé à tous, il choisit le mot ou en tire un au hasard
+2. Les rôles sont tirés. Le Maître du jeu est annoncé à tous, il tire un mot au hasard, ou écrit le sien s'il préfère
 3. Tout le monde retourne sa carte en même temps : elle porte le rôle et, pour le Maître et le Traître, le mot (les Citoyens lisent une phrase neutre). La carte se recache après cinq secondes. Retourner sa carte suffit à la marquer comme vue (à sa fermeture), tout le monde voit la progression
 4. Le Maître ou l'hôte lance le chrono de cinq minutes, une fois que tous les joueurs connectés ont retourné leur carte. Un joueur hors ligne ne bloque pas la table, le lanceur en est averti. Questions fermées, réponses oui, non, je ne sais pas. Si le temps s'écoule, tout le monde perd
 5. Pendant l'enquête, le Traître n'a plus le mot : il l'a lu une fois au rituel, son écran est identique à celui d'un Citoyen. Seul le Maître garde le mot affiché. Quand le mot est trouvé, le Maître désigne le trouveur (l'hôte seulement si le Maître est hors ligne). Discussion, puis premier vote : le trouveur est-il le Traître ? Chacun choisit puis valide son vote, modifiable jusqu'au dernier votant. Majorité stricte, la partie s'arrête si elle est atteinte
@@ -64,9 +64,9 @@ Le moteur de jeu pur vit dans `src/engine/` (`createGame`, `apply`, `view`). `sr
 
 Une manche à six joueurs, du salon au résultat.
 
-| ![Accueil](/screenshots/01-accueil.png?raw=true) | ![Salon, vu par l'hôte](/screenshots/02-salon.png?raw=true) | ![Le Maître choisit le mot](/screenshots/03-choix-du-mot.png?raw=true) | ![La carte du Traître](/screenshots/04-carte.png?raw=true) |
+| ![Accueil](/screenshots/01-accueil.png?raw=true) | ![Salon, vu par l'hôte](/screenshots/02-salon.png?raw=true) | ![Le Maître tire le mot](/screenshots/03-choix-du-mot.png?raw=true) | ![La carte du Traître](/screenshots/04-carte.png?raw=true) |
 | :---: | :---: | :---: | :---: |
-| Accueil | Salon, vu par l'hôte | Le Maître choisit le mot | La carte du Traître |
+| Accueil | Salon, vu par l'hôte | Le Maître tire le mot | La carte du Traître |
 | ![L'enquête, vue par le Maître](/screenshots/05-enquete.png?raw=true) | ![Premier vote](/screenshots/06-premier-vote.png?raw=true) | ![Second vote](/screenshots/07-second-vote.png?raw=true) | ![Résultat](/screenshots/08-resultat.png?raw=true) |
 | L'enquête, vue par le Maître | Premier vote | Second vote | Résultat |
 

@@ -38,6 +38,7 @@ function freshLocal(view) {
         v1: view && view.phase === 'vote1' && typeof view.me.ballot === 'boolean' ? view.me.ballot : null,
         v2: view && (view.phase === 'vote2' || view.phase === 'tiebreak') && typeof view.me.ballot === 'string' ? view.me.ballot : null,
         finderPicking: false,
+        customWord: false,
         kickConfirm: null
     };
 }
@@ -421,6 +422,8 @@ const UI = {
     },
     'pick-finder'() { local.finderPicking = true; },
     'cancel-finder'() { local.finderPicking = false; },
+    'custom-word'() { local.customWord = true; },
+    'random-word'() { local.customWord = false; },
     // Le tap sélectionne, « Voter » envoie : le dernier votant peut encore se reprendre (repasse, point 6)
     'select-v1'(arg) { local.v1 = arg === 'true'; },
     'confirm-v1'() {
@@ -469,6 +472,10 @@ function onAction(event) {
         if (Object.hasOwn(UI, action)) {
             UI[action](ui.getAttribute('data-arg'));
             repaint();
+            if (action === 'custom-word') {
+                // Dans le geste du tap, sinon iOS n'ouvre pas le clavier
+                screen.querySelector('input[name="word"]')?.focus();
+            }
         }
         return;
     }

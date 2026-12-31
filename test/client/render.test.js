@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { render } from '../../public/js/render.js';
 
-const LOCAL = { flipped: false, everFlipped: false, v1: null, v2: null, finderPicking: false, kickConfirm: null };
+const LOCAL = { flipped: false, everFlipped: false, v1: null, v2: null, finderPicking: false, customWord: false, kickConfirm: null };
 const UI = { claimSheet: false, presenceSheet: false, muted: false };
 
 const NAMES = { a: 'Alice', b: 'Bob', c: 'Carol', d: 'Dan', e: 'Eve', f: 'Fred' };
@@ -265,13 +265,24 @@ test('point 5 : la carte du Citoyen et du Maître dit qu\'il peut n\'y avoir auc
     assert.match(out(env).content, /s&#39;il y en a un/);
 });
 
-test('choix du mot : le Maître a le formulaire sans carte préalable', () => {
+test('choix du mot : le tirage au hasard est l\'action principale, le mot libre est secondaire (D11)', () => {
     const env = envelope({ phase: 'roles', master: 'b', me: 'b', role: 'master', actions: ['setWord', 'drawWord'] });
     env.view.me.hasSeen = false;
     const r = out(env);
-    assert.match(r.content, /Tu es le Maître, choisis le mot/);
+    assert.match(r.content, /Tu es le Maître, tire le mot/);
+    assert.match(r.dock, /btn btn-primary" data-cmd="drawWord"/);
+    assert.match(r.content, /btn btn-outline" data-ui="custom-word"/);
+    assert.doesNotMatch(r.content, /data-form="setWord"|class="card"/);
+});
+
+test('choix du mot : le mot libre ouvre le formulaire, avec retour au tirage', () => {
+    const env = envelope({ phase: 'roles', master: 'b', me: 'b', role: 'master', actions: ['setWord', 'drawWord'] });
+    const r = out(env, UI, { ...LOCAL, customWord: true });
+    assert.match(r.content, /Tu es le Maître, écris ton mot/);
     assert.match(r.content, /data-form="setWord"/);
-    assert.doesNotMatch(r.content, /class="card"/);
+    assert.match(r.content, /data-ui="random-word"/);
+    assert.match(r.dock, /data-submit="word-form"/);
+    assert.doesNotMatch(r.dock, /drawWord/);
 });
 
 test('carte unique : rôle et mot, ou rôle et phrase neutre', () => {

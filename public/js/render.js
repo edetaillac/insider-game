@@ -227,19 +227,28 @@ function lobby(envelope, local, ui) {
     };
 }
 
-/* §3 puis §4 ou §5 : le Maître choisit le mot, les autres attendent */
-function roles(envelope) {
+/* §3 puis §4 ou §5 : le Maître tire le mot au hasard, ou écrit le sien s'il le demande (ADR D11). Les autres attendent. */
+function roles(envelope, local) {
     const { view } = envelope;
+    if (can(view, 'drawWord') && !local.customWord) {
+        return {
+            content: `<span class="pill">Tu mènes la manche</span>
+            <h1 class="h2 mt-14">Tu es le Maître, tire le mot</h1>
+            <p class="p narrow">Le jeu choisit un mot au hasard. Tu le découvriras sur ta carte.</p>
+            <div class="mt-20">${uiButton('custom-word', 'Choisir mon propre mot', '', 'btn btn-outline')}</div>`,
+            dock: cmdButton('drawWord', 'Tirer un mot au hasard')
+        };
+    }
     if (can(view, 'setWord')) {
         return {
             content: `<span class="pill">Tu mènes la manche</span>
-            <h1 class="h2 mt-14">Tu es le Maître, choisis le mot</h1>
+            <h1 class="h2 mt-14">Tu es le Maître, écris ton mot</h1>
             <p class="p narrow">Un nom commun que les autres peuvent deviner par questions fermées.</p>
             <form id="word-form" data-form="setWord" autocomplete="off" class="mt-14">
                 <input class="field" type="text" name="word" placeholder="Mot à faire deviner" maxlength="40" />
             </form>
             <div class="or">ou</div>
-            ${cmdButton('drawWord', 'Tirer un mot au hasard', {}, 'btn btn-outline')}`,
+            ${uiButton('random-word', 'Revenir au mot au hasard', '', 'btn btn-outline')}`,
             dock: `<button type="button" class="btn btn-primary btn-disabled" aria-disabled="true" data-reason="Écris un mot d'abord." data-submit="word-form">Valider le mot</button>`
         };
     }

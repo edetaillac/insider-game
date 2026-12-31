@@ -222,7 +222,7 @@ function lobby(envelope, local, ui) {
     return {
         content: `<h1 class="h2">${n} ${n > 1 ? 'joueurs' : 'joueur'} à table</h1>
         ${envelope.traitorOptional ? `<p class="p sub">${e('Un Traître se cache peut-être parmi vous.')}</p>` : ''}
-        <ul class="rows lobby-rows">${rows}</ul>
+        <ul class="rows mt-14">${rows}</ul>
         <div class="well share mt-14"><div class="share-text"><p class="share-label">Pour rejoindre, jusqu'au lancement</p><span class="share-url">${e(shown)}</span></div><button type="button" class="btn-copy" data-ui="copy-url" data-arg="${e(url)}">Copier</button></div>`,
         dock
     };

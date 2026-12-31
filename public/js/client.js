@@ -39,7 +39,8 @@ function freshLocal(view) {
         v2: view && (view.phase === 'vote2' || view.phase === 'tiebreak') && typeof view.me.ballot === 'string' ? view.me.ballot : null,
         finderPicking: false,
         customWord: false,
-        kickConfirm: null
+        kickConfirm: null,
+        resetAsk: false
     };
 }
 
@@ -234,6 +235,7 @@ function paintSheet(html) {
 function closeSheets() {
     ui.claimSheet = false;
     ui.presenceSheet = false;
+    local.resetAsk = false;
 }
 
 document.addEventListener('keydown', (event) => {
@@ -443,6 +445,10 @@ const UI = {
     'claim-ask'() { ui.claimSheet = true; },
     'claim-cancel'() { ui.claimSheet = false; },
     presence() { ui.presenceSheet = true; },
+    'reset-ask'() {
+        closeSheets();
+        local.resetAsk = true;
+    },
     'sheet-close'() { closeSheets(); },
     mute() {
         ui.muted = !ui.muted;

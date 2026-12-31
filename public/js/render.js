@@ -24,18 +24,9 @@ export function uiButton(action, label, arg = '', cls = 'btn btn-primary', inner
     return `<button type="button" class="${cls}" data-ui="${e(action)}"${arg !== '' ? ` data-arg="${e(arg)}"` : ''}>${inner || e(label)}</button>`;
 }
 
-/** Bouton inactif. `reason` est affiché en toast au tap (repli : la note du socle). */
+/** Bouton inactif. `reason` est affiché en toast au tap. */
 export function disabledButton(label, reason = '') {
     return `<button type="button" class="btn btn-disabled" aria-disabled="true"${reason ? ` data-reason="${e(reason)}"` : ''}>${e(label)}</button>`;
-}
-
-/** Bouton "vote enregistré" : inactif mais lisible comme une confirmation. */
-function registeredButton() {
-    return `<button type="button" class="btn btn-registered" aria-disabled="true" data-reason="Ton vote est enregistré. Touche une autre réponse pour le changer.">Vote enregistré</button>`;
-}
-
-export function note(text) {
-    return text ? `<p class="dock-note">${e(text)}</p>` : '';
 }
 
 /** Pastille d'initiales. `label` est déjà calculé par `ini()` : à deux caractères, la police baisse d'un cran. */
@@ -48,12 +39,44 @@ export function ini(view, id) {
     return initials(view.players).get(id) ?? '?';
 }
 
+const TABLE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="7" r="3.4"/><circle cx="4.8" cy="9.6" r="2.5"/><circle cx="19.2" cy="9.6" r="2.5"/><path d="M6.6 19c0-3.6 2.2-6.2 5.4-6.2s5.4 2.6 5.4 6.2z"/><path d="M.8 18c0-2.7 1.4-4.7 3.8-4.7.6 0 1.1.1 1.6.4C5 15 4.7 16.5 4.7 18zM23.2 18c0-2.7-1.4-4.7-3.8-4.7-.6 0-1.1.1-1.6.4 1.2 1.3 1.5 2.8 1.5 4.3z"/></svg>';
+
 /**
- * Bas d'écran d'attente (point 7) : une phrase qui nomme la personne attendue, jamais un bouton mort.
- * On garde un bouton grisé seulement quand ce joueur pourra agir.
+ * Bandeau de prochaine action, en tête du socle à chaque étape : qui doit agir, puis quoi faire.
+ * `who` : id du joueur attendu, nombre de joueurs attendus, ou null pour toute la table.
+ * La pastille est pleine quand c'est à moi d'agir, en contour sinon.
  */
-export function waitDock(text) {
-    return `<div class="dock-wait" role="status"><span class="wait-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${e(text)}</span></div>`;
+export function cue(view, who, title, text, announce = false) {
+    let mark;
+    if (typeof who === 'number') {
+        mark = `<span class="avatar cue-mark" aria-hidden="true">${who}</span>`;
+    } else if (who === null) {
+        mark = `<span class="avatar cue-mark" aria-hidden="true">${TABLE_ICON}</span>`;
+    } else {
+        mark = avatar(ini(view, who), 'avatar cue-mark');
+    }
+    return `<div class="cue${who === view.me.id ? ' mine' : ''}" role="${announce ? 'alert' : 'status'}">${mark}<div class="cue-text"><p class="cue-title">${e(title)}</p><p class="cue-body">${e(text)}</p></div></div>`;
+}
+
+function cueMine(view, text) {
+    return cue(view, view.me.id, 'À toi', text);
+}
+
+function cueWait(view, player, text) {
+    return cue(view, player?.id ?? null, `On attend ${player?.name ?? 'la table'}`, text);
+}
+
+/** Cartes pas encore regardées : un seul joueur est nommé, plusieurs sont comptés. */
+function cueCards(view, missing) {
+    return missing.length === 1
+        ? cueWait(view, missing[0], 'pour regarder sa carte')
+        : cue(view, missing.length, 'On attend la table', 'pour regarder leurs cartes');
+}
+
+/** Vote parti : ce qu'il manque, et le droit de changer d'avis. */
+function cueVoted(view) {
+    const left = view.players.filter((p) => !p.hasVoted).length;
+    return cue(view, left, 'Ton vote est enregistré', `On attend encore ${left} ${left > 1 ? 'votes' : 'vote'}. Tu peux changer d'avis.`);
 }
 
 /** Progression collective (handoff "Composant : progression collective"). */
@@ -76,10 +99,9 @@ export function card(local, front, back) {
 
 /* Messages (handoff 2026-09-24, lot 1). L'action vit dans le socle, jamais dans le message. */
 
-/** Alerte : un problème bloque la table. `announce` pose role="alert" à son apparition seulement. */
-export function msgAlert({ eyebrow, title = '', body, awayInitial, compact = false, announce = false }) {
-    const heading = !compact && title ? `<p class="msg-title">${e(title)}</p>` : '';
-    return `<div class="msg-alert${compact ? ' compact' : ''}"${announce ? ' role="alert"' : ''}><span class="avatar-away${[...awayInitial].length > 1 ? ' duo' : ''}" aria-hidden="true">${e(awayInitial)}</span><div class="msg-text"><p class="msg-eyebrow">${e(eyebrow)}</p>${heading}<p class="msg-body">${e(body)}</p></div></div>`;
+/** Alerte : l'hôte est parti alors que la manche continue. `announce` pose role="alert" à son apparition seulement. */
+export function msgAlert({ eyebrow, body, awayInitial, announce = false }) {
+    return `<div class="msg-alert compact"${announce ? ' role="alert"' : ''}><span class="avatar-away${[...awayInitial].length > 1 ? ' duo' : ''}" aria-hidden="true">${e(awayInitial)}</span><div class="msg-text"><p class="msg-eyebrow">${e(eyebrow)}</p><p class="msg-body">${e(body)}</p></div></div>`;
 }
 
 /** Confirmation : ce qui vient de changer pour moi. */
@@ -140,9 +162,7 @@ function topMessage(envelope, local) {
         const name = host?.name ?? '?';
         const awayInitial = host ? ini(view, host.id) : '?';
         const announce = !local.announced;
-        return view.phase === 'lobby'
-            ? msgAlert({ eyebrow: 'L\'hôte est parti', title: `${name} s'est déconnecté`, body: 'Sans hôte, personne ne peut lancer la partie. N\'importe quel joueur peut prendre le relais.', awayInitial, announce })
-            : msgAlert({ eyebrow: 'L\'hôte est parti', body: awayBody(envelope, name), awayInitial, compact: true, announce });
+        return msgAlert({ eyebrow: 'L\'hôte est parti', body: awayBody(envelope, name), awayInitial, announce });
     }
     const change = view.hostChange;
     if (!change) {
@@ -160,15 +180,11 @@ function topMessage(envelope, local) {
     return msgInfo({ avatarInitial: ini(view, change.to), html: `<strong>${e(`${to} a repris la main.`)}</strong>${from}` });
 }
 
-/** Note de l'hôte au salon : le son de la partie sort de son téléphone (lot 5). */
-function soundNote(ui) {
-    const text = ui.muted ? 'Tu es hôte : le son est coupé sur ton téléphone.' : 'Tu es hôte : le son de la partie sort de ton téléphone.';
-    return `<p class="dock-note note-sound">${svg(ui.muted ? 'speaker-off' : 'speaker', 16)}${e(text)}</p>`;
-}
-
-/** Socle de reprise (2a, 2f) : l'action exceptionnelle, en jaune. */
-function claimDock(view) {
-    return `${note(`Tu deviendras hôte à la place de ${hostName(view)}.`)}${uiButton('claim-ask', 'Reprendre la main', '', 'btn btn-accent')}`;
+/** Socle de reprise (2a, 2f) : l'action exceptionnelle, en jaune. Il porte aussi l'alerte, qui n'est pas répétée en haut. */
+function claimDock(view, local) {
+    // Au départage, le trouveur peut encore agir : la table n'est pas bloquée
+    const title = view.phase === 'tiebreak' ? 'L\'hôte est parti' : 'La table est bloquée';
+    return `${cue(view, null, title, `${hostName(view)} est hors ligne. Tu peux devenir hôte à sa place.`, !local.announced)}${uiButton('claim-ask', 'Reprendre la main', '', 'btn btn-accent')}`;
 }
 
 /** Ordre des lignes : moi, l'hôte, les autres par arrivée ; les absents en fin de liste. */
@@ -206,18 +222,17 @@ function lobby(envelope, local, ui) {
     const shown = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
     const n = view.players.length;
     const enough = n >= minPlayers;
-    const name = hostName(view);
     const left = minPlayers - n;
     const missing = `Encore ${left} ${left > 1 ? 'joueurs' : 'joueur'} pour lancer`;
     let dock;
     if (can(view, 'startRound')) {
         dock = enough
-            ? `${soundNote(ui)}${cmdButton('startRound', 'Lancer la partie')}`
-            : `${note(missing)}${disabledButton('Lancer la partie')}`;
+            ? `${cueMine(view, ui.muted ? 'Lance quand tout le monde est là. Le son est coupé sur ton téléphone.' : 'Lance quand tout le monde est là. Le son sortira de ton téléphone.')}${cmdButton('startRound', 'Lancer la partie')}`
+            : `${cue(view, left, 'On attend du monde', missing)}${disabledButton('Lancer la partie', `${missing}.`)}`;
     } else if (can(view, 'claimHost')) {
-        dock = claimDock(view);
+        dock = claimDock(view, local);
     } else {
-        dock = waitDock(enough ? `${name} lance la partie quand tout le monde est là` : missing);
+        dock = enough ? cueWait(view, hostOf(view), 'pour lancer la partie') : cue(view, left, 'On attend du monde', missing);
     }
     return {
         content: `<h1 class="h2">${n} ${n > 1 ? 'joueurs' : 'joueur'} à table</h1>
@@ -237,7 +252,7 @@ function roles(envelope, local) {
             <h1 class="h2 mt-14">Tu es le Maître, tire le mot</h1>
             <p class="p narrow">Le jeu choisit un mot au hasard. Tu le découvriras sur ta carte.</p>
             <div class="mt-20">${uiButton('custom-word', 'Choisir mon propre mot', '', 'btn btn-outline')}</div>`,
-            dock: cmdButton('drawWord', 'Tirer un mot au hasard')
+            dock: cueMine(view, 'Tire un mot, il s\'affichera sur ta carte') + cmdButton('drawWord', 'Tirer un mot au hasard')
         };
     }
     if (can(view, 'setWord')) {
@@ -250,7 +265,7 @@ function roles(envelope, local) {
             </form>
             <div class="or">ou</div>
             ${uiButton('random-word', 'Revenir au mot au hasard', '', 'btn btn-outline')}`,
-            dock: `<button type="button" class="btn btn-primary btn-disabled" aria-disabled="true" data-reason="Écris un mot d'abord." data-submit="word-form">Valider le mot</button>`
+            dock: `${cueMine(view, 'Écris le mot à faire deviner')}<button type="button" class="btn btn-primary btn-disabled" aria-disabled="true" data-reason="Écris un mot d'abord." data-submit="word-form">Valider le mot</button>`
         };
     }
     /* 5c : le Maître est présenté, les autres ne connaissent pas encore leur rôle. */
@@ -259,7 +274,7 @@ function roles(envelope, local) {
         content: `<div class="center wait-master">${view.master ? avatar(ini(view, view.master.id), 'avatar avatar-64 ink') : ''}
         <h1 class="h2 mt-16">${e(masterName)} choisit le mot</h1>
         <p class="lead narrow mt-8">${e(`${masterName} est le Maître du jeu. Pose ton téléphone, écran vers la table.`)}</p></div>`,
-        dock: waitDock('Le mot arrive dans un instant'),
+        dock: cueWait(view, view.master, 'pour choisir le mot'),
         waiting: true
     };
 }
@@ -275,18 +290,19 @@ function word(envelope, local) {
         text: roleHint(role, Boolean(envelope.traitorOptional))
     };
     const launcher = view.me.isHost || role === 'master';
+    const missing = view.players.filter((p) => !p.hasSeen && isOnline(envelope, p.id));
     let dock;
     if (can(view, 'startTimer')) {
         const absent = view.players.filter((p) => !p.hasSeen && !isOnline(envelope, p.id)).map((p) => p.name);
         const warning = absent.length === 0 ? '' : `${absent.join(', ')} ${absent.length > 1 ? 'sont hors ligne et n\'ont' : 'est hors ligne et n\'a'} pas vu ${absent.length > 1 ? 'leur' : 'sa'} carte.`;
-        dock = `${note(warning)}${cmdButton('startTimer', 'Lancer le chrono')}`;
+        dock = `${cueMine(view, warning || 'Tout le monde a regardé, lance le chrono')}${cmdButton('startTimer', 'Lancer le chrono')}`;
     } else if (launcher) {
-        const missing = view.players.filter((p) => !p.hasSeen && isOnline(envelope, p.id)).length;
-        const reason = missing > 1 ? `${missing} joueurs n'ont pas encore regardé.` : `${missing} joueur n'a pas encore regardé.`;
-        dock = `${note(reason)}${disabledButton('Lancer le chrono', reason)}`;
+        const reason = missing.length > 1 ? `${missing.length} joueurs n'ont pas encore regardé.` : `${missing.length} joueur n'a pas encore regardé.`;
+        dock = `${view.me.hasSeen ? cueCards(view, missing) : cueMine(view, 'Retourne ta carte')}${disabledButton('Lancer le chrono', reason)}`;
+    } else if (!view.me.hasSeen) {
+        dock = cueMine(view, `Retourne ta carte. ${view.master?.name ?? 'Le Maître'} lancera ensuite le chrono.`);
     } else {
-        const turn = view.me.hasSeen ? '' : note('Retourne ta carte.');
-        dock = `${turn}${waitDock(`${view.master?.name ?? 'Le Maître'} lance le chrono quand tout le monde a regardé`)}`;
+        dock = missing.length > 0 ? cueCards(view, missing) : cueWait(view, view.master, 'pour lancer le chrono');
     }
     const waiting = !launcher;
     return {
@@ -315,7 +331,7 @@ function finderScreen(view) {
         .join('');
     return {
         content: `${timerBlock(view, { small: true })}<h1 class="h2 mt-14">Qui a trouvé ?</h1><p class="p">Le chrono continue pendant ton choix.</p><div class="rows mt-14">${rows}</div>`,
-        dock: uiButton('cancel-finder', 'Retour au chrono', '', 'btn btn-secondary')
+        dock: cueMine(view, 'Touche le nom du joueur qui a trouvé') + uiButton('cancel-finder', 'Retour au chrono', '', 'btn btn-secondary')
     };
 }
 
@@ -333,11 +349,11 @@ function playing(envelope, local) {
         : '';
     let dock;
     if (!can(view, 'wordFound')) {
-        dock = waitDock(`${masterName} déclarera le mot trouvé`);
+        dock = cue(view, null, 'À vous tous', `Posez vos questions. ${masterName} déclarera le mot trouvé.`);
     } else if (isMaster) {
-        dock = uiButton('pick-finder', 'Le mot a été trouvé');
+        dock = cueMine(view, 'Réponds aux questions, puis déclare le mot trouvé') + uiButton('pick-finder', 'Le mot a été trouvé');
     } else {
-        dock = `${note(`${masterName} est hors ligne, tu peux déclarer à sa place.`)}${uiButton('pick-finder', 'Le mot a été trouvé')}`;
+        dock = `${cueMine(view, `${masterName} est hors ligne, tu peux déclarer à sa place`)}${uiButton('pick-finder', 'Le mot a été trouvé')}`;
     }
     return {
         content: `<div class="timer-block center" data-urgent-block>${timerBlock(view)}<p class="eyebrow below">Temps restant</p></div>
@@ -358,15 +374,15 @@ function discussion(envelope) {
     const masterName = view.master?.name ?? 'Le Maître';
     let dock;
     if (!can(view, 'closeDiscussion')) {
-        dock = waitDock(`${masterName} passe au vote quand vous êtes prêts`);
+        dock = cue(view, null, 'À vous tous', `Débattez. ${masterName} passera au vote quand vous serez prêts.`);
     } else if (isMaster) {
-        dock = cmdButton('closeDiscussion', 'Passer au vote');
+        dock = cueMine(view, 'Passe au vote quand la table est prête') + cmdButton('closeDiscussion', 'Passer au vote');
     } else {
-        dock = `${note(`${masterName} est hors ligne, tu peux passer au vote à sa place.`)}${cmdButton('closeDiscussion', 'Passer au vote')}`;
+        dock = `${cueMine(view, `${masterName} est hors ligne, tu peux passer au vote à sa place`)}${cmdButton('closeDiscussion', 'Passer au vote')}`;
     }
     return {
         content: `<div class="found-banner">${avatar(view.finder ? ini(view, view.finder.id) : '?', 'avatar avatar-44 gold')}<div><p class="title">${e(finder)} a trouvé</p><p class="sub">${wordSub}</p></div></div>
-        <div class="well well-lg mt-14"><p class="label">Discussion, temps indicatif</p>${timerBlock(view, { small: true, urgentAble: false })}<p class="p mt-10">Reprenez le fil des questions. Qui savait déjà ? Qui a orienté ? Le Maître passe au vote quand vous êtes prêts.</p></div>`,
+        <div class="well well-lg mt-14"><p class="label">Discussion, temps indicatif</p>${timerBlock(view, { small: true, urgentAble: false })}<p class="p mt-10">Reprenez le fil des questions. Qui savait déjà ? Qui a orienté ?</p></div>`,
         dock,
         waiting: !can(view, 'closeDiscussion')
     };
@@ -380,18 +396,17 @@ function vote1(envelope, local) {
     const opt = (value, label, cls) => uiButton('select-v1', label, String(value), `opt ${cls}${selected === value ? ' selected' : ''}`, `<span>${e(label)}</span>${svg('check', 20)}`);
     let dock;
     if (selected === null) {
-        dock = waitDock('Choisis une réponse');
+        dock = cueMine(view, 'Choisis une réponse');
     } else if (view.me.hasVoted && selected === view.me.ballot) {
-        dock = registeredButton();
+        dock = cueVoted(view);
     } else {
-        dock = uiButton('confirm-v1', 'Voter');
+        dock = cueMine(view, 'Valide ta réponse') + uiButton('confirm-v1', 'Voter');
     }
     return {
         content: `<h1 class="h2">${e(`${finder}, Traître ?`)}</h1>
         <p class="p narrow">Majorité stricte. Si elle est atteinte, la manche s'arrête immédiatement.</p>
         <div class="vote1">${opt(true, 'Oui, Traître', 'opt-yes')}${opt(false, 'Non', 'opt-no')}</div>
-        <div class="mt-20">${progress(view, (p) => p.hasVoted, (n, total) => `${n} sur ${total} ont voté`)}</div>
-        <p class="p small">${e('Ton vote reste modifiable jusqu\'au dernier votant.')}</p>`,
+        <div class="mt-20">${progress(view, (p) => p.hasVoted, (n, total) => `${n} sur ${total} ont voté`)}</div>`,
         dock
     };
 }
@@ -415,11 +430,11 @@ function vote2(envelope, local) {
     const confirmed = view.me.hasVoted && chosen === view.me.ballot;
     let dock;
     if (chosen === null) {
-        dock = waitDock('Choisis un joueur');
+        dock = cueMine(view, 'Choisis un joueur');
     } else if (confirmed) {
-        dock = registeredButton();
+        dock = cueVoted(view);
     } else {
-        dock = uiButton('confirm-vote', 'Voter');
+        dock = cueMine(view, 'Valide ton choix') + uiButton('confirm-vote', 'Voter');
     }
     return {
         content: `<h1 class="h2">Qui est le Traître ?</h1>
@@ -439,9 +454,9 @@ function tiebreak(envelope, local) {
     const rows = (view.candidates ?? []).map((c) => candidateRow(view, c, decides && chosen === c.id, view.tallies?.[c.id] ?? 0, decides)).join('');
     let dock;
     if (!decides) {
-        dock = waitDock(`${finder} départage entre les ex aequo`);
+        dock = cueWait(view, view.finder, 'pour départager');
     } else {
-        dock = chosen === null ? waitDock('Choisis un joueur') : uiButton('confirm-vote', 'Départager');
+        dock = chosen === null ? cueMine(view, 'Choisis un joueur') : cueMine(view, 'Valide ton choix') + uiButton('confirm-vote', 'Départager');
     }
     return {
         content: `<h1 class="h2">Égalité</h1>
@@ -478,7 +493,7 @@ function ended(envelope) {
         <div class="mt-16">${reveal}</div>
         ${r ? rolesList(view, r) : ''}
         ${bars}`,
-        dock: dock || waitDock(`${hostName(view)} relance quand vous êtes prêts`),
+        dock: dock ? cueMine(view, 'Relance une manche quand la table est prête') + dock : cueWait(view, hostOf(view), 'pour relancer une manche'),
         waiting: dock === ''
     };
 }
@@ -594,12 +609,13 @@ function presenceSheet(envelope) {
 export function render(envelope, local, ui = { claimSheet: false, presenceSheet: false, muted: false }) {
     const { view } = envelope;
     const screen = (SCREENS[view.phase] ?? (() => ({ content: '', dock: '' })))(envelope, local, ui);
-    const message = topMessage(envelope, local);
     let dock = screen.dock ?? '';
     // Hors salon, la reprise remplace un socle d'attente, jamais l'action propre du joueur ni celle du Maître
     if (view.phase !== 'lobby' && can(view, 'claimHost') && screen.waiting && !masterCarries(envelope)) {
-        dock = claimDock(view);
+        dock = claimDock(view, local);
     }
+    // Quand le socle propose la reprise, il porte déjà l'alerte
+    const message = dock.includes('data-ui="claim-ask"') ? '' : topMessage(envelope, local);
     let overlay = '';
     if (ui.claimSheet && can(view, 'claimHost')) {
         overlay = claimSheet(view);

@@ -38,12 +38,10 @@ const out = (env, ui = UI, local = LOCAL) => render(env, local, ui);
 
 test('2a salon, hôte hors ligne : alerte, CTA jaune de reprise, plus de bouton d\'attente, badge Hôte vacant', () => {
     const r = out(envelope({ online: ['b', 'c'], actions: ['claimHost'] }));
-    assert.match(r.content, /class="msg-alert"/);
-    assert.match(r.content, /L&#39;hôte est parti/);
-    assert.match(r.content, /Alice s&#39;est déconnecté/);
+    assert.match(r.dock, /class="cue" role="alert"[\s\S]*La table est bloquée[\s\S]*Alice est hors ligne\. Tu peux devenir hôte à sa place\./);
+    assert.doesNotMatch(r.content, /msg-alert/, 'l\'alerte n\'est pas répétée en haut');
     assert.match(r.content, /chip-host vacant/);
     assert.match(r.dock, /btn btn-accent" data-ui="claim-ask"/);
-    assert.match(r.dock, /Tu deviendras hôte à la place de Alice/);
     assert.doesNotMatch(r.dock, /En attente/);
     assert.doesNotMatch(r.content, /data-cmd|data-ui="claim/, 'jamais de bouton dans un message');
 });
@@ -75,7 +73,7 @@ test('2d autres joueurs : info sur le nouvel hôte, attente qui le nomme', () =>
     const r = out(envelope({ me: 'c', host: 'b', online: ['b', 'c'], hostChange: { from: 'a', to: 'b', at: 1 } }));
     assert.match(r.content, /class="msg-info"/);
     assert.match(r.content, /Bob a repris la main\.<\/strong> Alice s&#39;est déconnecté, il reste à table\./);
-    assert.match(r.dock, /dock-wait[\s\S]*Bob lance la partie quand tout le monde est là/);
+    assert.match(r.dock, /On attend Bob[\s\S]*pour lancer la partie/);
 });
 
 test('2e retour de l\'ancien hôte : info dédiée, aucune reprise proposée', () => {
@@ -84,11 +82,11 @@ test('2e retour de l\'ancien hôte : info dédiée, aucune reprise proposée', (
     assert.doesNotMatch(r.dock, /claim/);
 });
 
-test('2f résultat, hôte hors ligne : alerte compacte, reprise dans le socle', () => {
+test('2f résultat, hôte hors ligne : alerte et reprise dans le socle', () => {
     const result = { outcome: 'commonsWin', reason: 'vote2', insiderId: 'c', centerCard: null, tallies: null, pointed: 'c' };
     const r = out(envelope({ phase: 'ended', online: ['b', 'c'], actions: ['claimHost'], result }));
-    assert.match(r.content, /class="msg-alert compact"/);
-    assert.match(r.content, /Alice s&#39;est déconnecté\. Sans hôte, pas de nouvelle manche\./);
+    assert.doesNotMatch(r.content, /msg-alert/);
+    assert.match(r.dock, /Alice est hors ligne\. Tu peux devenir hôte à sa place\./);
     assert.match(r.dock, /data-ui="claim-ask"/);
 });
 
@@ -112,7 +110,15 @@ test('hôte en ligne : ni alerte ni reprise', () => {
 test('résultat : l\'attente nomme l\'hôte', () => {
     const result = { outcome: 'commonsWin', reason: 'vote2', insiderId: 'c', centerCard: null, tallies: null, pointed: 'c' };
     const r = out(envelope({ phase: 'ended', result }));
-    assert.match(r.dock, /Alice relance quand vous êtes prêts/);
+    assert.match(r.dock, /On attend Alice[\s\S]*pour relancer une manche/);
+});
+
+test('l\'alerte du socle n\'est annoncée qu\'une fois, et le départage ne se dit pas bloqué', () => {
+    const env = envelope({ online: ['b', 'c'], actions: ['claimHost'] });
+    assert.match(render(env, { ...LOCAL, announced: true }, UI).dock, /class="cue" role="status"/);
+    const tb = out(envelope({ phase: 'tiebreak', finder: 'c', online: ['b', 'c'], actions: ['claimHost'], candidates: [], tallies: {} }));
+    assert.match(tb.dock, /L&#39;hôte est parti/);
+    assert.doesNotMatch(tb.dock, /bloquée/);
 });
 
 /* Lot 3 · coquille et présence */
@@ -159,7 +165,7 @@ test('salon : titre au pluriel et au singulier, joueurs manquants annoncés dans
     const one = out(envelope({ ids: ['a'], me: 'a', minPlayers: 2 }));
     assert.match(one.content, /1 joueur à table/);
     const guest = out(envelope({ me: 'b', minPlayers: 5 }));
-    assert.match(guest.dock, /dock-wait[\s\S]*Encore 2 joueurs pour lancer/);
+    assert.match(guest.dock, /On attend du monde[\s\S]*Encore 2 joueurs pour lancer/);
     const enough = out(envelope({ minPlayers: 2 }));
     assert.doesNotMatch(enough.dock, /Encore/);
 });
@@ -183,13 +189,11 @@ test('pastille Son chez l\'hôte seulement, état coupé', () => {
     assert.match(muted.bar, /Son coupé/);
 });
 
-test('salon, hôte : la note annonce le son avec une icône, et suit la coupure', () => {
+test('salon, hôte : le bandeau annonce le son, et suit la coupure', () => {
     const on = out(envelope({ me: 'a', actions: ['startRound', 'reset'] }));
-    assert.match(on.dock, /class="dock-note note-sound"><svg[^>]*data-icon="speaker"/);
-    assert.match(on.dock, /Tu es hôte : le son de la partie sort de ton téléphone\./);
+    assert.match(on.dock, /Le son sortira de ton téléphone\./);
     const muted = out(envelope({ me: 'a', actions: ['startRound', 'reset'] }), { ...UI, muted: true });
-    assert.match(muted.dock, /data-icon="speaker-off"/);
-    assert.match(muted.dock, /Tu es hôte : le son est coupé sur ton téléphone\./);
+    assert.match(muted.dock, /Le son est coupé sur ton téléphone\./);
 });
 
 test('pastille Son : icône haut-parleur, barrée quand le son est coupé', () => {
@@ -222,9 +226,9 @@ test('point 2 : attente du mot sans aucun rappel du rôle, bas d\'écran d\'atte
     assert.match(r.content, /Alice choisit le mot/);
     assert.match(r.content, /Alice est le Maître du jeu\. Pose ton téléphone, écran vers la table\./);
     assert.doesNotMatch(r.content, /Traître|Ton rôle|secret/);
-    assert.match(r.dock, /class="dock-wait" role="status"/);
-    assert.match(r.dock, /Le mot arrive dans un instant/);
-    assert.doesNotMatch(r.dock, /<button|dock-note/);
+    assert.match(r.dock, /class="cue" role="status"/);
+    assert.match(r.dock, /On attend Alice[\s\S]*pour choisir le mot/);
+    assert.doesNotMatch(r.dock, /<button/);
 });
 
 test('point 3 : seul le Maître déclare ; l\'hôte le fait à sa place s\'il est absent', () => {
@@ -233,10 +237,10 @@ test('point 3 : seul le Maître déclare ; l\'hôte le fait à sa place s\'il es
     const master = out(envelope({ phase: 'playing', master: 'c', me: 'c', role: 'master', word: 'X', actions: ['wordFound'] }));
     assert.match(master.dock, /class="btn btn-primary" data-ui="pick-finder"/);
     const standIn = out(envelope({ phase: 'playing', master: 'c', me: 'a', role: 'common', online: ['a', 'b'], actions: ['wordFound'] }));
-    assert.match(standIn.dock, /Carol est hors ligne, tu peux déclarer à sa place\./);
+    assert.match(standIn.dock, /Carol est hors ligne, tu peux déclarer à sa place/);
     assert.match(standIn.dock, /data-ui="pick-finder"/);
     const disc = out(envelope({ phase: 'discussion', master: 'c', me: 'b', role: 'common', finder: 'b' }));
-    assert.match(disc.dock, /Carol passe au vote quand vous êtes prêts/);
+    assert.match(disc.dock, /Carol passera au vote quand vous serez prêts/);
 });
 
 test('point 4 : le résultat raconte la manche, rôles regroupés, carte du centre', () => {
@@ -310,10 +314,12 @@ test('verrou : le lanceur voit combien manquent, bouton inactif', () => {
     const env = envelope({ phase: 'word', master: 'c', me: 'a', role: 'common' });
     env.view.players[1].hasSeen = false;
     const r = out(env);
-    assert.match(r.dock, /1 joueur n&#39;a pas encore regardé/);
+    assert.match(r.dock, /On attend Bob[\s\S]*pour regarder sa carte/);
+    env.view.players[2].hasSeen = false;
+    assert.match(out(env).dock, /cue-mark" aria-hidden="true">2<[\s\S]*On attend la table/);
     assert.match(r.dock, /btn-disabled[^>]*>Lancer le chrono/);
     const other = out(envelope({ phase: 'word', master: 'c', me: 'b', role: 'common' }));
-    assert.match(other.dock, /dock-wait/);
+    assert.match(other.dock, /On attend Carol[\s\S]*pour lancer le chrono/);
 });
 
 test('verrou : le lanceur est prévenu quand un absent n\'a pas vu sa carte', () => {
@@ -340,20 +346,19 @@ test('point 6 : vote 1, le tap sélectionne sans envoyer, puis Voter', () => {
     assert.match(none.content, /Carol, Traître \?/);
     assert.match(none.content, /Oui, Traître/);
     assert.match(none.content, /data-ui="select-v1"/);
-    assert.match(none.dock, /dock-wait[\s\S]*Choisis une réponse/);
+    assert.match(none.dock, /class="cue mine"[\s\S]*Choisis une réponse/);
     const picked = render(envelope({ phase: 'vote1', finder: 'c', actions: ['vote1'] }), { ...LOCAL, v1: true }, UI);
     assert.match(picked.dock, /data-ui="confirm-v1">Voter</);
     const sent = render(envelope({ phase: 'vote1', finder: 'c', actions: ['vote1'], ballot: true, hasVoted: true }), { ...LOCAL, v1: true }, UI);
-    assert.match(sent.dock, /Vote enregistré/);
+    assert.match(sent.dock, /Ton vote est enregistré[\s\S]*Tu peux changer d&#39;avis/);
     const changed = render(envelope({ phase: 'vote1', finder: 'c', actions: ['vote1'], ballot: true, hasVoted: true }), { ...LOCAL, v1: false }, UI);
     assert.match(changed.dock, />Voter</);
-    assert.match(none.content, /Ton vote reste modifiable jusqu&#39;au dernier votant\./);
 });
 
 test('point 6 : vote 2, Voter remplace Confirmer mon vote', () => {
     const candidates = [{ id: 'b', name: 'Bob' }, { id: 'c', name: 'Carol' }];
     const none = out(envelope({ phase: 'vote2', finder: 'c', candidates, actions: ['vote2'] }));
-    assert.match(none.dock, /dock-wait[\s\S]*Choisis un joueur/);
+    assert.match(none.dock, /class="cue mine"[\s\S]*Choisis un joueur/);
     const picked = render(envelope({ phase: 'vote2', finder: 'c', candidates, actions: ['vote2'] }), { ...LOCAL, v2: 'b' }, UI);
     assert.match(picked.dock, />Voter</);
     assert.doesNotMatch(picked.dock, /Confirmer mon vote/);
@@ -361,12 +366,12 @@ test('point 6 : vote 2, Voter remplace Confirmer mon vote', () => {
 
 test('point 7 : attente au départage, au salon et au résultat, plus de bouton mort', () => {
     const tb = out(envelope({ phase: 'tiebreak', finder: 'c', candidates: [{ id: 'a', name: 'Alice' }, { id: 'b', name: 'Bob' }], tallies: { a: 1, b: 1 } }));
-    assert.match(tb.dock, /Carol départage entre les ex aequo/);
+    assert.match(tb.dock, /On attend Carol[\s\S]*pour départager/);
     const lobby = out(envelope());
-    assert.match(lobby.dock, /class="dock-wait"[\s\S]*Alice lance la partie quand tout le monde est là/);
-    assert.doesNotMatch(lobby.dock, /aria-disabled|dock-note/);
+    assert.match(lobby.dock, /On attend Alice[\s\S]*pour lancer la partie/);
+    assert.doesNotMatch(lobby.dock, /aria-disabled/);
     const result = { outcome: 'commonsWin', reason: 'vote2', insiderId: 'c', centerCard: null, tallies: null, pointed: 'c', roles: { a: 'master', b: 'common', c: 'insider' } };
-    assert.match(out(envelope({ phase: 'ended', result })).dock, /Alice relance quand vous êtes prêts/);
+    assert.match(out(envelope({ phase: 'ended', result })).dock, /On attend Alice[\s\S]*pour relancer une manche/);
 });
 
 test('point 8 : initiales distinctes et prénom sous les pastilles de progression', () => {

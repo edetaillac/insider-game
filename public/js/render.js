@@ -154,6 +154,33 @@ function awayBody(envelope, name) {
     return `${name} s'est déconnecté. Sans hôte, la partie ne peut pas avancer.`;
 }
 
+/** Joueurs hors ligne sans qui la manche ne peut plus avancer. Vide tant qu'un joueur en ligne peut encore agir. */
+export function blockedBy(envelope) {
+    const { view } = envelope;
+    let awaited = [];
+    if (view.phase === 'roles') {
+        awaited = view.players.filter((p) => p.id === view.master?.id);
+    } else if (view.phase === 'vote1' || view.phase === 'vote2') {
+        awaited = view.players.filter((p) => !p.hasVoted);
+    } else if (view.phase === 'tiebreak') {
+        awaited = view.players.filter((p) => p.id === view.finder?.id);
+    }
+    return awaited.every((p) => !isOnline(envelope, p.id)) ? awaited : [];
+}
+
+/** L'hôte peut arrêter une manche en cours. Au salon et au résultat, les écrans ont déjà leurs boutons. */
+function canStopRound(view) {
+    return can(view, 'reset') && view.phase !== 'lobby' && view.phase !== 'ended';
+}
+
+/** Socle de l'hôte quand la manche attend un absent : qui manque, et la sortie. */
+function blockedDock(view, missing) {
+    const names = missing.map((p) => p.name).join(', ');
+    const many = missing.length > 1;
+    return cue(view, many ? missing.length : missing[0].id, `On attend ${names}`, `${many ? 'Ils sont' : 'Ce joueur est'} hors ligne, la manche est bloquée. Attends ${many ? 'leur' : 'son'} retour ou reviens au salon.`)
+        + uiButton('reset-ask', 'Retour au salon');
+}
+
 /** Message en tête de contenu : reprise possible (2a, 2f), puis changement d'hôte récent (2c, 2d, 2e). */
 function topMessage(envelope, local) {
     const { view } = envelope;
@@ -584,6 +611,14 @@ function claimSheet(view) {
         ${cmdButton('claimHost', 'Oui, je prends la main')}${uiButton('claim-cancel', 'Annuler', '', 'btn btn-secondary')}`);
 }
 
+/* Confirmation avant d'arrêter la manche : un appui par erreur effacerait la partie de tout le monde */
+function resetSheet() {
+    return sheet('Retour au salon', `<p class="sheet-eyebrow">Retour au salon</p>
+        <h2 class="sheet-title">Arrêter la manche ?</h2>
+        <ul class="sheet-list"><li>Les rôles, le mot et les votes sont effacés.</li><li>${e('Tout le monde revient au salon, sans retaper son prénom.')}</li><li>Tu pourras y retirer un joueur absent, puis relancer.</li></ul>
+        ${cmdButton('reset', 'Oui, retour au salon')}${uiButton('sheet-close', 'Annuler', '', 'btn btn-secondary')}`);
+}
+
 /* 3b À table : rôles publics seulement (Maître, hôte, moi) */
 function presenceSheet(envelope) {
     const { view } = envelope;
@@ -598,27 +633,33 @@ function presenceSheet(envelope) {
     }).join('');
     return sheet('À table', `<div class="sheet-head"><h2 class="sheet-title">À table</h2><span class="sheet-count">${e(presenceText(envelope))}</span></div>
         <ul class="sheet-rows">${rows}</ul>
-        ${uiButton('sheet-close', 'Fermer', '', 'btn btn-secondary')}`);
+        ${canStopRound(view) ? uiButton('reset-ask', 'Retour au salon', '', 'btn btn-outline') : ''}${uiButton('sheet-close', 'Fermer', '', 'btn btn-secondary')}`);
 }
 
 /**
  * @param {{ view: any, online: string[], serverTime: number, minPlayers: number, shareUrl: string|null }} envelope
- * @param {{ flipped: boolean, v1: boolean|null, v2: string|null, finderPicking: boolean, kickConfirm: string|null, announced?: boolean }} local
+ * @param {{ flipped: boolean, v1: boolean|null, v2: string|null, finderPicking: boolean, kickConfirm: string|null, resetAsk?: boolean, announced?: boolean }} local
  * @param {{ claimSheet: boolean, presenceSheet: boolean, muted: boolean }} [ui] état d'interface qui survit aux phases
  */
 export function render(envelope, local, ui = { claimSheet: false, presenceSheet: false, muted: false }) {
     const { view } = envelope;
     const screen = (SCREENS[view.phase] ?? (() => ({ content: '', dock: '' })))(envelope, local, ui);
     let dock = screen.dock ?? '';
-    // Hors salon, la reprise remplace un socle d'attente, jamais l'action propre du joueur ni celle du Maître
-    if (view.phase !== 'lobby' && can(view, 'claimHost') && screen.waiting && !masterCarries(envelope)) {
+    const missing = blockedBy(envelope);
+    // Hors salon, la reprise remplace un socle d'attente, jamais l'action propre du joueur ni celle du Maître.
+    // Un vote qui n'attend plus que des absents est aussi une attente : seul un nouvel hôte peut en sortir.
+    if (view.phase !== 'lobby' && can(view, 'claimHost') && (screen.waiting || missing.length > 0) && !masterCarries(envelope)) {
         dock = claimDock(view, local);
+    } else if (canStopRound(view) && missing.length > 0) {
+        dock = blockedDock(view, missing);
     }
     // Quand le socle propose la reprise, il porte déjà l'alerte
     const message = dock.includes('data-ui="claim-ask"') ? '' : topMessage(envelope, local);
     let overlay = '';
     if (ui.claimSheet && can(view, 'claimHost')) {
         overlay = claimSheet(view);
+    } else if (local.resetAsk && canStopRound(view)) {
+        overlay = resetSheet();
     } else if (ui.presenceSheet) {
         overlay = presenceSheet(envelope);
     }

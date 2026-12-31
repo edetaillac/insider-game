@@ -45,7 +45,7 @@ Une manche sur téléphone se déroule ainsi :
 5. Pendant l'enquête, le Traître n'a plus le mot : il l'a lu une fois au rituel, son écran est identique à celui d'un Citoyen. Seul le Maître garde le mot affiché. Quand le mot est trouvé, le Maître désigne le trouveur (l'hôte seulement si le Maître est hors ligne). Discussion, puis premier vote : le trouveur est-il le Traître ? Chacun choisit puis valide son vote, modifiable jusqu'au dernier votant. Majorité stricte, la partie s'arrête si elle est atteinte
 6. Sinon second vote : qui est le Traître ? Le plus pointé révèle son rôle, le trouveur départage une égalité. Avec la variante, on peut pointer "Pas de Traître"
 
-Si l'hôte se déconnecte, n'importe quel joueur peut reprendre la main, à n'importe quel moment de la partie. Seul le téléphone de l'hôte joue les sons : départ du chrono, plus que 30 secondes, temps écoulé, fin de manche. L'hôte peut couper le son depuis la barre de phase.
+Si l'hôte se déconnecte, n'importe quel joueur peut reprendre la main, à n'importe quel moment de la partie. Si un joueur part sans revenir, l'hôte peut arrêter la manche par « Retour au salon » (en touchant le nombre de joueurs en ligne, ou directement en bas de l'écran quand la manche est bloquée), puis le retirer et relancer. Seul le téléphone de l'hôte joue les sons : départ du chrono, plus que 30 secondes, temps écoulé, fin de manche. L'hôte peut couper le son depuis la barre de phase.
 
 Règles détaillées et décisions de gameplay : `docs/adr/0001-regles-du-jeu.md`.
 

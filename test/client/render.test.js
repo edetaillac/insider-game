@@ -402,3 +402,46 @@ test('vote 1 : avant le choix, Oui et Non ont le même fond, rien ne paraît pr�
     assert.ok(background('opt-no'));
     assert.equal(background('opt-yes'), background('opt-no'));
 });
+
+/* Retour au salon pendant la manche */
+
+/** Vote où seuls les joueurs de `voted` ont voté. */
+function voting(o, voted) {
+    const env = envelope({ phase: 'vote1', finder: 'b', ...o, hasVoted: voted.includes(o.me), ballot: voted.includes(o.me) ? false : null });
+    env.view.players.forEach((p) => { p.hasVoted = voted.includes(p.id); });
+    return env;
+}
+
+test('retour au salon : proposé à l\'hôte quand un vote n\'attend plus que des absents', () => {
+    const blocked = out(voting({ me: 'a', online: ['a', 'b'], actions: ['vote1', 'reset'] }, ['a', 'b']));
+    assert.match(blocked.dock, /On attend Carol/);
+    assert.match(blocked.dock, /data-ui="reset-ask"/);
+    const running = out(voting({ me: 'a', online: ['a', 'b'], actions: ['vote1', 'reset'] }, ['a']));
+    assert.doesNotMatch(running.dock, /reset-ask/, 'Bob est en ligne et peut encore voter');
+    const player = out(voting({ me: 'b', online: ['a', 'b'], actions: ['vote1'] }, ['a', 'b']));
+    assert.doesNotMatch(player.dock, /reset-ask/, 'réservé à l\'hôte');
+});
+
+test('retour au salon : proposé si le Maître part avant le mot ou le trouveur avant le départage', () => {
+    const roles = envelope({ me: 'a', phase: 'roles', master: 'b', role: 'common', actions: ['reset'], online: ['a', 'c'] });
+    assert.match(out(roles).dock, /On attend Bob[\s\S]*reset-ask/);
+    const tie = envelope({ me: 'a', phase: 'tiebreak', finder: 'c', candidates: [], actions: ['reset'], online: ['a', 'b'] });
+    assert.match(out(tie).dock, /On attend Carol[\s\S]*reset-ask/);
+    assert.doesNotMatch(out({ ...roles, online: ['a', 'b', 'c'] }).dock, /reset-ask/);
+});
+
+test('hôte absent pendant un vote : la reprise apparaît quand il ne manque plus que des absents', () => {
+    const o = { me: 'b', online: ['b', 'c'], actions: ['vote1', 'claimHost'] };
+    assert.match(out(voting(o, ['b', 'c'])).dock, /data-ui="claim-ask"/);
+    assert.doesNotMatch(out(voting(o, ['b'])).dock, /claim-ask/, 'Carol peut encore voter');
+});
+
+test('retour au salon : dans la feuille À table pendant la manche, avec confirmation', () => {
+    const open = { ...UI, presenceSheet: true };
+    const host = envelope({ me: 'a', phase: 'playing', master: 'b', role: 'common', actions: ['reset'] });
+    assert.match(out(host, open).sheet, /data-ui="reset-ask"/);
+    assert.doesNotMatch(out(host, open).sheet, /data-cmd="reset"/, 'jamais sans confirmation');
+    assert.match(out(host, UI, { ...LOCAL, resetAsk: true }).sheet, /Arrêter la manche[\s\S]*data-cmd="reset"/);
+    assert.doesNotMatch(out(envelope({ me: 'c', phase: 'playing', master: 'b', role: 'common' }), open).sheet, /reset-ask/);
+    assert.doesNotMatch(out(envelope({ me: 'a', actions: ['startRound', 'reset'] }), open).sheet, /reset-ask/, 'inutile au salon');
+});

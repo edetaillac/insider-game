@@ -138,9 +138,9 @@ button {
     bottom: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px 20px calc(26px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(to top, #DE3C31 62%, rgba(222, 60, 49, 0));
+    gap: 14px;
+    padding: 14px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+    background: var(--ink);
     z-index: 5;
 }
 
@@ -148,13 +148,13 @@ button {
     display: none;
 }
 
-.dock-note {
-    margin: 0;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--ink);
-}
+/* Bandeau de prochaine action : qui doit agir, puis quoi faire. Pastille pleine quand c'est à moi */
+.cue { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.cue-text { min-width: 0; }
+.cue-title { margin: 0; font-family: var(--display); font-weight: 600; font-size: 14px; line-height: 1.3; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow); overflow-wrap: anywhere; }
+.cue-body { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--cream); overflow-wrap: anywhere; }
+.cue .cue-mark { width: 40px; height: 40px; background: transparent; color: var(--yellow); box-shadow: inset 0 0 0 2px var(--yellow); }
+.cue.mine .cue-mark { background: var(--yellow); color: var(--ink); }
 
 .toast {
     position: fixed;
@@ -432,22 +432,12 @@ button {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
 }
 
-.btn-registered {
-    background: var(--ink);
-    color: var(--yellow);
-}
-
 .btn-disabled,
 .btn[aria-disabled="true"] {
     background: var(--disabled-bg);
     color: var(--disabled-fg);
     box-shadow: none;
     cursor: default;
-}
-
-.btn.btn-registered[aria-disabled="true"] {
-    background: var(--ink);
-    color: var(--yellow);
 }
 
 .btn-secondary {
@@ -470,6 +460,11 @@ button {
     letter-spacing: 0;
     text-transform: none;
 }
+
+/* Dans le socle noir, les boutons s'inversent */
+.dock .btn-primary, .dock .btn-primary:hover { background: var(--cream); color: var(--ink); box-shadow: none; }
+.dock .btn-secondary { color: var(--cream); }
+.dock .btn[aria-disabled="true"] { background: rgba(255, 247, 239, 0.14); color: var(--muted-strong); }
 
 /* Champs */
 .field-label {
@@ -514,6 +509,7 @@ button {
     outline-offset: 2px;
 }
 
+.dock :focus-visible,
 .dark :focus-visible,
 .found-banner :focus-visible,
 .reveal :focus-visible,
@@ -958,11 +954,6 @@ button {
     to { transform: scaleX(0); }
 }
 
-@keyframes breathe {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.45; }
-}
-
 @keyframes rise {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
@@ -1141,8 +1132,6 @@ button {
 .sound-toggle::after { content: ''; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
 .sound-toggle .icon { flex: none; }
 .sound-toggle.off { border-color: var(--muted); color: var(--muted); }
-.note-sound { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.note-sound .icon { flex: none; }
 
 .btn-copy:focus-visible,
 .presence:focus-visible,
@@ -1157,13 +1146,6 @@ button {
 @media (prefers-reduced-motion: reduce) {
     .sheet { animation: none; }
 }
-
-/* Handoff 2026-09-24 repasse · point 7 : bas d'écran d'attente, à la place des boutons morts */
-.dock-wait { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; padding: 0 18px; border-radius: 16px; box-shadow: inset 0 0 0 2px rgba(20, 16, 15, 0.3); color: var(--ink); font-weight: 600; font-size: 15px; text-align: center; }
-.dock-wait .wait-dots { display: flex; gap: 5px; flex: none; }
-.dock-wait .wait-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); animation: breathe 1.4s ease-in-out infinite; }
-.dock-wait .wait-dots i:nth-child(2) { animation-delay: 0.2s; }
-.dock-wait .wait-dots i:nth-child(3) { animation-delay: 0.4s; }
 
 .wait-master { padding-top: 36px; }
 .avatar-64 { width: 64px; height: 64px; font-size: 26px; }
@@ -1182,9 +1164,3 @@ button {
 .presence-dot.duo { font-size: 9px; }
 .avatar-away.duo { font-size: 16px; }
 .msg-alert.compact .avatar-away.duo { font-size: 13px; }
-
-@media (prefers-reduced-motion: reduce) {
-    .dock-wait .wait-dots i { animation: none; }
-    .dock-wait .wait-dots i:nth-child(2) { opacity: 0.6; }
-    .dock-wait .wait-dots i:nth-child(3) { opacity: 0.3; }
-}

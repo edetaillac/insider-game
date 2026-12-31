@@ -195,7 +195,7 @@ function paint(parts, enter = false) {
     }
     phaseRight.innerHTML = parts.bar ?? '';
     paintSheet(parts.sheet ?? '');
-    if (screen.querySelector('[role="alert"]')) {
+    if (screen.querySelector('[role="alert"]') || dock.querySelector('[role="alert"]')) {
         // L'alerte n'est annoncée qu'à son apparition, les rendus suivants la gardent muette
         local.announced = true;
     }
@@ -451,11 +451,9 @@ const UI = {
     'copy-url'(arg) { copyUrl(arg ?? ''); }
 };
 
-/** Motif d'un bouton inactif : son data-reason, sinon la note qui l'accompagne. */
+/** Motif d'un bouton inactif. */
 function reasonFor(button) {
-    return button.getAttribute('data-reason')
-        || button.parentElement?.querySelector('.dock-note')?.textContent
-        || 'Pas encore possible.';
+    return button.getAttribute('data-reason') || 'Pas encore possible.';
 }
 
 function onAction(event) {

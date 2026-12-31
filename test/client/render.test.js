@@ -263,7 +263,7 @@ test('point 4 : le résultat raconte la manche, rôles regroupés, carte du cent
 
 test('point 5 : la variante est annoncée au salon', () => {
     assert.match(out(envelope({ traitorOptional: true })).content, /Un Traître se cache peut-être parmi vous\./);
-    assert.doesNotMatch(out(envelope({ traitorOptional: false })).content, /Un Traître se cache/);
+    assert.match(out(envelope({ traitorOptional: false })).content, /Un Traître se cache parmi vous\./);
 });
 
 test('point 5 : la carte du Citoyen et du Maître dit qu\'il peut n\'y avoir aucun Traître', () => {

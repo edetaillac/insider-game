@@ -58,6 +58,13 @@ test('pluralité : un Citoyen le plus pointé sans variante, le Traître gagne',
     assert.equal(ended.phase.pointed, ctx.commons[0]);
 });
 
+test('D12 : « Pas de Traître » est proposé à 7 joueurs, refusé à 8', () => {
+    assert.ok(candidates(inVote2(7).game).includes(CENTER));
+    const { game, deps } = inVote2(8);
+    assert.equal(candidates(game).length, 7);
+    expectFail(game, deps, { type: 'vote2', actor: 'p1', candidate: CENTER }, 'INVALID_ARGUMENT');
+});
+
 test('variante, le centre est le Traître : pointer un Citoyen fait tout perdre, pointer le centre fait tout gagner', () => {
     let ctx;
     for (let seed = 1; seed < 200 && !ctx; seed++) {

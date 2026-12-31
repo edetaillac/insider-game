@@ -87,9 +87,15 @@ Object.freeze(PHASES_BY_COMMAND);
 /** @type {Set<CommandType>} */
 const SERVER_ONLY = new Set(['addPlayer', 'removePlayer', 'setHost', 'setMasterAway', 'timeout']);
 
-/** @param {Game} game */
-export function effectiveMaxPlayers(game) {
-    return game.settings.traitorOptional ? Math.min(game.settings.maxPlayers, 7) : game.settings.maxPlayers;
+/** ADR D12 : à partir de ce nombre de joueurs, le Traître est toujours en jeu (livret : variante de 4 à 7 joueurs). */
+export const TRAITOR_REQUIRED_FROM = 8;
+
+/**
+ * La variante « pas de Traître » s'applique-t-elle à cette table ? Le nombre de joueurs est figé pendant une manche.
+ * @param {Game} game
+ */
+export function traitorOptional(game) {
+    return game.settings.traitorOptional && game.players.length < TRAITOR_REQUIRED_FROM;
 }
 
 /**
@@ -99,7 +105,7 @@ export function effectiveMaxPlayers(game) {
  */
 export function candidates(game) {
     const ids = game.players.filter((p) => game.roles?.[p.id] !== 'master').map((p) => p.id);
-    return game.settings.traitorOptional ? [...ids, CENTER] : ids;
+    return traitorOptional(game) ? [...ids, CENTER] : ids;
 }
 
 /**
@@ -226,8 +232,8 @@ function addPlayer(game, command) {
     if (game.players.some((p) => p.name === name)) {
         return fail('DUPLICATE_NAME', `player name ${name} already exists`);
     }
-    if (game.players.length >= effectiveMaxPlayers(game)) {
-        return fail('TOO_MANY_PLAYERS', `max ${effectiveMaxPlayers(game)} players`);
+    if (game.players.length >= game.settings.maxPlayers) {
+        return fail('TOO_MANY_PLAYERS', `max ${game.settings.maxPlayers} players`);
     }
     return next(game, { players: [...game.players, { id: command.id, name, isHost: Boolean(command.isHost) }] });
 }
@@ -301,7 +307,7 @@ function assignRoles(game, rng) {
     let cards = ['insider', ...Array(others.length - 1).fill('common')];
     /** @type {Role|null} */
     let centerCard = null;
-    if (game.settings.traitorOptional) {
+    if (traitorOptional(game)) {
         cards = shuffle(cards, rng);
         centerCard = /** @type {Role} */ (cards.pop());
         cards.push('common');
@@ -326,8 +332,8 @@ function startRound(game, _command, deps) {
     if (game.players.length < minPlayers) {
         return fail('TOO_FEW_PLAYERS', `need at least ${minPlayers} players`);
     }
-    if (game.players.length > effectiveMaxPlayers(game)) {
-        return fail('TOO_MANY_PLAYERS', `max ${effectiveMaxPlayers(game)} players`);
+    if (game.players.length > game.settings.maxPlayers) {
+        return fail('TOO_MANY_PLAYERS', `max ${game.settings.maxPlayers} players`);
     }
     const { roles, centerCard } = assignRoles(game, deps.rng);
     return next(game, { roles, centerCard, word: null, phase: { name: 'roles' } });

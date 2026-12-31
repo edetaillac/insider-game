@@ -52,7 +52,7 @@ Les rôles internes sont `master`, `insider`, `common`. Les libellés français 
  * } Phase */
 ```
 
-Défauts de `createGame(settings)` : `traitorOptional: true`, `timerMs: 300000`, `minPlayers: 4`, `maxPlayers: 8`. Avec la variante active, `maxPlayers` effectif est 7 (livret). `createGame` lève une `Error` sur des réglages incohérents (`minPlayers < 2`, `minPlayers > maxPlayers`, `timerMs <= 0`) : les réglages viennent du code, pas du réseau. `startRound` refuse en plus toute manche à moins de 2 joueurs.
+Défauts de `createGame(settings)` : `traitorOptional: true`, `timerMs: 300000`, `minPlayers: 4`, `maxPlayers: 8`. À 8 joueurs, la variante se désactive et le Traître est toujours en jeu (ADR D12). `createGame` lève une `Error` sur des réglages incohérents (`minPlayers < 2`, `minPlayers > maxPlayers`, `timerMs <= 0`) : les réglages viennent du code, pas du réseau. `startRound` refuse en plus toute manche à moins de 2 joueurs.
 
 Invariants garantis par la structure : un bulletin ne peut exister qu'en phase de vote ; les décomptes sont toujours dérivés des bulletins ; la carte du centre n'est jamais un joueur ; l'ordre des joueurs est l'ordre d'arrivée ; l'état est immuable (toute transition renvoie un nouvel objet, l'ancien n'est pas muté).
 

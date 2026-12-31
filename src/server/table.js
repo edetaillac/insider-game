@@ -3,7 +3,7 @@
 // Il tient les tokens, la présence et le chrono. Toute règle de jeu passe par apply et view.
 
 import { randomUUID, randomBytes } from 'node:crypto';
-import { createGame, apply, SERVER } from '../engine/game.js';
+import { createGame, apply, SERVER, traitorOptional } from '../engine/game.js';
 import { view } from '../engine/view.js';
 
 /** @typedef {import('../engine/types.js').Game} Game */
@@ -321,7 +321,7 @@ export function createTable({ settings = {}, words, now = Date.now, random = Mat
         const allowed = waitingForCard() ? projected.actions.filter((type) => type !== 'startTimer') : projected.actions;
         /** @type {View['actions']} */
         const actions = canClaimHost(playerId) ? [...allowed, 'claimHost'] : allowed;
-        return { view: { ...projected, actions }, online: online(), serverTime: now(), minPlayers: game.settings.minPlayers, traitorOptional: game.settings.traitorOptional, shareUrl };
+        return { view: { ...projected, actions }, online: online(), serverTime: now(), minPlayers: game.settings.minPlayers, traitorOptional: traitorOptional(game), shareUrl };
     }
 
     /** @param {(event: TableEvent) => void} listener */

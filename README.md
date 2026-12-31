@@ -27,7 +27,7 @@ Variables d'environnement :
 
 - `PORT` : port d'écoute (8080)
 - `MIN_PLAYERS` : joueurs minimum pour lancer (4, mettre 2 pour tester seul avec deux navigateurs)
-- `TRAITOR_OPTIONAL` : variante "il n'y a pas de Traître" (`true`, mettre `false` pour la désactiver)
+- `TRAITOR_OPTIONAL` : variante "il n'y a pas de Traître" (`true`, mettre `false` pour la désactiver). Elle vaut jusqu'à 7 joueurs : à 8, il y a toujours un Traître
 - `TIMER_MS` : durée du sablier en millisecondes (300000)
 - `WORDS_FILE` : liste de mots, un par ligne (`words/famille.csv`)
 - `PUBLIC_URL` : adresse affichée au salon pour rejoindre (défaut : l'adresse ouverte par le navigateur)
@@ -43,7 +43,7 @@ Une manche sur téléphone se déroule ainsi :
 3. Tout le monde retourne sa carte en même temps : elle porte le rôle et, pour le Maître et le Traître, le mot (les Citoyens lisent une phrase neutre). La carte se recache après cinq secondes. Retourner sa carte suffit à la marquer comme vue (à sa fermeture), tout le monde voit la progression
 4. Le Maître ou l'hôte lance le chrono de cinq minutes, une fois que tous les joueurs connectés ont retourné leur carte. Un joueur hors ligne ne bloque pas la table, le lanceur en est averti. Questions fermées, réponses oui, non, je ne sais pas. Si le temps s'écoule, tout le monde perd
 5. Pendant l'enquête, le Traître n'a plus le mot : il l'a lu une fois au rituel, son écran est identique à celui d'un Citoyen. Seul le Maître garde le mot affiché. Quand le mot est trouvé, le Maître désigne le trouveur (l'hôte seulement si le Maître est hors ligne). Discussion, puis premier vote : le trouveur est-il le Traître ? Chacun choisit puis valide son vote, modifiable jusqu'au dernier votant. Majorité stricte, la partie s'arrête si elle est atteinte
-6. Sinon second vote : qui est le Traître ? Le plus pointé révèle son rôle, le trouveur départage une égalité. Avec la variante, on peut pointer "Pas de Traître"
+6. Sinon second vote : qui est le Traître ? Le plus pointé révèle son rôle, le trouveur départage une égalité. Avec la variante (jusqu'à 7 joueurs), on peut pointer "Pas de Traître"
 
 Si l'hôte se déconnecte, n'importe quel joueur peut reprendre la main, à n'importe quel moment de la partie. Seul le téléphone de l'hôte joue les sons : départ du chrono, plus que 30 secondes, temps écoulé, fin de manche. L'hôte peut couper le son depuis la barre de phase.
 

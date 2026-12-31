@@ -207,21 +207,22 @@ function lobby(envelope, local, ui) {
     const n = view.players.length;
     const enough = n >= minPlayers;
     const name = hostName(view);
+    const left = minPlayers - n;
+    const missing = `Encore ${left} ${left > 1 ? 'joueurs' : 'joueur'} pour lancer`;
     let dock;
     if (can(view, 'startRound')) {
         dock = enough
             ? `${soundNote(ui)}${cmdButton('startRound', 'Lancer la partie')}`
-            : `${note(`Il faut au moins ${minPlayers} joueurs.`)}${disabledButton('Lancer la partie')}`;
+            : `${note(missing)}${disabledButton('Lancer la partie')}`;
     } else if (can(view, 'claimHost')) {
         dock = claimDock(view);
     } else {
-        dock = waitDock(`${name} lance la partie quand tout le monde est là`);
+        dock = waitDock(enough ? `${name} lance la partie quand tout le monde est là` : missing);
     }
     return {
         content: `<h1 class="h2">${n} ${n > 1 ? 'joueurs' : 'joueur'} à table</h1>
-        <p class="p sub">${enough ? `Assez pour lancer, ${minPlayers} minimum.` : `Encore ${minPlayers - n} pour lancer, ${minPlayers} minimum.`}</p>
-        ${envelope.traitorOptional ? `<p class="p sub">${e('Variante : il peut n\'y avoir aucun Traître.')}</p>` : ''}
-        <ul class="rows mt-14">${rows}</ul>
+        ${envelope.traitorOptional ? `<p class="p sub">${e('Un Traître se cache peut-être parmi vous.')}</p>` : ''}
+        <ul class="rows lobby-rows">${rows}</ul>
         <div class="well share mt-14"><div class="share-text"><p class="share-label">Pour rejoindre, jusqu'au lancement</p><span class="share-url">${e(shown)}</span></div><button type="button" class="btn-copy" data-ui="copy-url" data-arg="${e(url)}">Copier</button></div>`,
         dock
     };

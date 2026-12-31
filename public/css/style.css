@@ -1097,6 +1097,9 @@ button {
 .pill-me { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--cream); font-weight: 600; font-size: 11px; }
 .row-status.off { flex: none; }
 
+/* .rows remet ses marges à zéro : l'écart sous le titre se pose ici */
+.rows.lobby-rows { margin-top: 16px; }
+
 .well.share { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; }
 .share-text { flex: 1; min-width: 0; }
 .well .share-label { font-size: 12px; }

@@ -60,22 +60,15 @@ Le moteur de jeu pur vit dans `src/engine/` (`createGame`, `apply`, `view`). `sr
 - Checklist avant une partie sur téléphone : `docs/checklist-mobile.md`
 - Audit initial : `docs/audit-2026-09-17.md`
 
-## Screenshots of Insider Game
+## Captures d'écran
 
-![Alt text](/screenshots/01-welcome.png?raw=true "Welcome screen")
-![Alt text](/screenshots/02-waiting.png?raw=true "Waiting screen")
-![Alt text](/screenshots/03-role.png?raw=true "Role random affectation screen")
-![Alt text](/screenshots/04-word.png?raw=true "Word choice screen")
-![Alt text](/screenshots/05-reveal-word.png?raw=true "About to reveal word screen")
-![Alt text](/screenshots/06-word-revealed.png?raw=true "Word revealed screen")
-![Alt text](/screenshots/07-starting-game.png?raw=true "About to start the game screen")
-![Alt text](/screenshots/08-game-started.png?raw=true "Game in progress screen")
-![Alt text](/screenshots/09-found-word.png?raw=true "Found word screen")
-![Alt text](/screenshots/10-vote1.png?raw=true "Vote 1 screen")
-![Alt text](/screenshots/11-vote1-result.png?raw=true "Vote 1 results screen")
-![Alt text](/screenshots/12-vote2.png?raw=true "Vote 2 screen")
-![Alt text](/screenshots/13-result.png?raw=true "Final results screen")
-![Alt text](/screenshots/14-admin.png?raw=true "Admin screen")
+Une manche à six joueurs, du salon au résultat.
+
+| ![Accueil](/screenshots/01-accueil.png?raw=true) | ![Salon, vu par l'hôte](/screenshots/02-salon.png?raw=true) | ![Le Maître choisit le mot](/screenshots/03-choix-du-mot.png?raw=true) | ![La carte du Traître](/screenshots/04-carte.png?raw=true) |
+| :---: | :---: | :---: | :---: |
+| Accueil | Salon, vu par l'hôte | Le Maître choisit le mot | La carte du Traître |
+| ![L'enquête, vue par le Maître](/screenshots/05-enquete.png?raw=true) | ![Premier vote](/screenshots/06-premier-vote.png?raw=true) | ![Second vote](/screenshots/07-second-vote.png?raw=true) | ![Résultat](/screenshots/08-resultat.png?raw=true) |
+| L'enquête, vue par le Maître | Premier vote | Second vote | Résultat |
 
 ## Techno
 

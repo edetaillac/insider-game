@@ -60,12 +60,12 @@ test('addPlayer trim le nom', () => {
     assert.equal(game.players[0].name, 'Zoé');
 });
 
-test('addPlayer refuse au-delà du maximum, 7 avec la variante, 8 sans', () => {
-    const withVariant = lobby(7);
-    expectFail(withVariant.game, withVariant.deps, { type: 'addPlayer', actor: SERVER, id: 'p8', name: 'Huit' }, 'TOO_MANY_PLAYERS');
-    const without = lobby(8, { settings: { traitorOptional: false } });
-    assert.equal(without.game.players.length, 8);
-    expectFail(without.game, without.deps, { type: 'addPlayer', actor: SERVER, id: 'p9', name: 'Neuf' }, 'TOO_MANY_PLAYERS');
+test('addPlayer refuse au-delà du maximum, 8 avec ou sans la variante', () => {
+    for (const traitorOptional of [true, false]) {
+        const { game, deps } = lobby(8, { settings: { traitorOptional } });
+        assert.equal(game.players.length, 8);
+        expectFail(game, deps, { type: 'addPlayer', actor: SERVER, id: 'p9', name: 'Neuf' }, 'TOO_MANY_PLAYERS');
+    }
 });
 
 test('addPlayer par un joueur est refusé, c\'est une commande serveur', () => {

@@ -359,3 +359,14 @@ test('point 5 : le snapshot annonce la variante sans Traître', () => {
     const [b] = joinAll(other.t, ['Bob']);
     assert.equal(other.t.snapshot(b.playerId).traitorOptional, false);
 });
+
+test('D12 : le snapshot retire la variante au 8e joueur et la rend si la table redescend à 7', () => {
+    const { t } = table({ traitorOptional: true });
+    const players = joinAll(t, ['A', 'B', 'C', 'D', 'E', 'F', 'G']);
+    const host = players[0].playerId;
+    assert.equal(t.snapshot(host).traitorOptional, true);
+    const [eighth] = joinAll(t, ['H']);
+    assert.equal(t.snapshot(host).traitorOptional, false);
+    assert.ok(t.dispatch(host, { type: 'kick', id: eighth.playerId }).ok);
+    assert.equal(t.snapshot(host).traitorOptional, true);
+});

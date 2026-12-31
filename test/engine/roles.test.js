@@ -28,6 +28,18 @@ test('startRound avec variante : la carte du centre est tirée, un seul Traître
     }
 });
 
+test('D12 : à 8 joueurs le Traître est toujours en jeu, à 7 il peut manquer', () => {
+    let missingAt7 = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+        const eight = started(8, { seed }).game;
+        assert.equal(eight.centerCard, null);
+        assert.equal(withRole(eight, 'insider').length, 1, `seed ${seed}`);
+        assert.equal(withRole(eight, 'common').length, 6);
+        missingAt7 += withRole(started(7, { seed }).game, 'insider').length === 0 ? 1 : 0;
+    }
+    assert.ok(missingAt7 > 0);
+});
+
 test('le Maître n\'est jamais la carte du centre et tous les joueurs ont un rôle', () => {
     for (const seed of [11, 12, 13, 14, 15]) {
         const { game } = started(6, { seed });
